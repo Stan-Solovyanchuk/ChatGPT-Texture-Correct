@@ -33,3 +33,5 @@ footer a{color:#9a9aa3}
 picture{display:contents}
 
 .demo{aspect-ratio:994/724;margin:0 0 6px}.demo+.cap{margin:0 0 26px}.hl{display:grid;grid-template-columns:1fr;gap:4px}.hl h3{margin:22px 0 8px;font-size:17px}
+
+#demo img,.demo img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;pointer-events:none}
