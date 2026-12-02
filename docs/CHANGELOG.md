@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased: export, eraser, shortcuts, wood
+- Export PNG now downloads directly (no preview step).
+- Eraser also restores the original pixels where a change was already applied (undoable).
+- Keyboard: Ctrl/Cmd +, -, 0, 1 zoom; Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y undo and redo; Ctrl+Enter apply; Ctrl+D clear selection; Ctrl+I invert; Ctrl+S or Ctrl+E export. Tool keys A, B, L, E; [ and ] brush size; hold C to compare. Shortcuts keep working after touching a slider.
+- Wood: horizontal and vertical grain presets plus Grain direction buttons (horizontal, vertical, both diagonals).
+- Home page: second before/after (flooded street) with close-ups of bricks, tree bark and concrete.
+
 ## Unreleased: smarter auto-select, preset fix
 - Fixed: the Concrete preset did not apply on load (dropdown said Concrete but sliders were defaults).
 - Auto-select is edge-aware and texture-aware, cuts thin leaks, and remembers Alt-clicked regions as not-this examples.
