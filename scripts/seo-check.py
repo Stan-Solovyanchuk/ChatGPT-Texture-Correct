@@ -6,7 +6,7 @@ ROOT='public';BASE='https://texture-correct.vercel.app'
 pages={}
 for f in glob.glob(ROOT+'/**/*.html',recursive=True):
     rel=os.path.relpath(f,ROOT)
-    if rel=='404.html':continue
+    if rel=='404.html' or rel.startswith('google'):continue
     url='/' if rel=='index.html' else '/'+rel[:-5]
     if url.endswith('/index'):url=url[:-6] or '/'
     pages[url]=f
