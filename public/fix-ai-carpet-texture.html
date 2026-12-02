@@ -43,12 +43,18 @@
 <ol><li>Select the carpet only, leaving furniture, skirting boards and the floor edge unselected.</li><li>Choose Carpet. It uses a small scale and full density for fibre-sized detail.</li><li>Keep depth low to moderate; deep relief looks like grass or fur.</li><li>Raise irregularity on worn paths and lower it in sheltered corners so the pile does not look uniform.</li><li>Run a second light pass with a different seed if the carpet fills a large part of the image.</li></ol>
 <p>Works for living rooms, offices, hotels and restoration scenes where the carpet needs to read as real fibre, not a flat colour.</p>
 <h2>Example</h2>
-<div class="ba"><figure><picture><source type="image/webp" srcset="/img/concrete-before-640.webp 640w, /img/concrete-before.webp 994w" sizes="(max-width:700px) 100vw, 700px"><img src="/img/concrete-before.jpg" width="994" height="724" alt="AI-generated dark concrete wall covered in scribbly, hair-like artificial grain" loading="lazy"></picture><figcaption>Before: ChatGPT output</figcaption></figure><figure><picture><source type="image/webp" srcset="/img/concrete-after-640.webp 640w, /img/concrete-after.webp 994w" sizes="(max-width:700px) 100vw, 700px"><img src="/img/concrete-after.jpg" width="994" height="724" alt="The same concrete wall after Texture Correct, with the scribble pattern replaced by an irregular, pitted concrete surface" loading="lazy"></picture><figcaption>After: Texture Correct</figcaption></figure></div>
-<p class="cap">A real result: a ChatGPT concrete wall with artificial scribbly grain, corrected with the Concrete preset. The metal box and everything outside the wall were left unselected. Settings differ by material.</p>
+<div class="demo" style="aspect-ratio:720/576" role="img" aria-label="Carpet before and after">
+  <picture><img loading="lazy" decoding="async" src="/img/carpet-before.webp" width="720" height="576" alt="AI-generated beige carpet with a scribbly, swirly artificial pattern"></picture>
+  <picture><img loading="lazy" decoding="async" src="/img/carpet-after.webp" width="720" height="576" alt="The same carpet with fine, even fibre texture"></picture>
+  <div class="bar"></div>
+  <span class="lab" style="left:10px">Before</span><span class="lab" style="right:10px">After</span>
+</div>
+<p class="cap">A real result: a ChatGPT carpet with a scribbly, swirly pattern, corrected with the Carpet preset. The curtain, vacuum head and chair were left unselected. Drag to compare.</p>
 <h2>Other materials</h2>
 <ul><li><a href="/fix-ai-concrete-texture">Concrete</a></li><li><a href="/fix-ai-drywall-texture">Drywall</a></li><li><a href="/fix-ai-plaster-texture">Plaster</a></li><li><a href="/fix-ai-wood-grain-texture">Wood grain</a></li><li><a href="/fix-ai-brick-texture">Brick</a></li><li><a href="/fix-ai-stone-texture">Natural stone</a></li><li><a href="/fix-ai-asphalt-texture">Asphalt</a></li><li><a href="/fix-ai-water-damage-texture">Water-damaged surfaces</a></li></ul>
 <p>Background: <a href="/why-ai-images-look-too-smooth">why AI images look too smooth</a>, and the <a href="/blog">blog</a> for longer guides.</p>
 <footer>Texture Correct runs entirely in your browser. Your images are not uploaded anywhere. Not affiliated with OpenAI. <a href="/">Home</a> · <a href="/app">Tool</a> · <a href="/materials">Materials</a> · <a href="/blog">Blog</a> · <a href="/why-ai-images-look-too-smooth">Guide</a></footer>
 </main>
+<script src="/demo.js"></script>
 </body>
 </html>

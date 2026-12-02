@@ -58,6 +58,7 @@ def page(path,title,desc,h1,body,jsonld,og='/og.jpg'):
 {body}
 {FOOT}
 </main>
+{'<script src="/demo.js"></script>' if 'class="demo"' in body else ''}
 </body>
 </html>
 '''
@@ -70,6 +71,12 @@ def crumbs(items):
 def article(headline,path,desc):
     return {"@context":"https://schema.org","@type":"Article","headline":headline,"description":desc,"datePublished":TODAY,"dateModified":TODAY,"mainEntityOfPage":SITE+'/'+path,"author":{"@type":"Organization","name":"Texture Correct"},"image":SITE+"/og.jpg"}
 CTA='<a class="cta" href="/app">Open Texture Correct</a>'
+CARPET_DEMO='''<div class="demo" style="aspect-ratio:720/576" role="img" aria-label="Carpet before and after">
+  <picture><img loading="lazy" decoding="async" src="/img/carpet-before.webp" width="720" height="576" alt="AI-generated beige carpet with a scribbly, swirly artificial pattern"></picture>
+  <picture><img loading="lazy" decoding="async" src="/img/carpet-after.webp" width="720" height="576" alt="The same carpet with fine, even fibre texture"></picture>
+  <div class="bar"></div>
+  <span class="lab" style="left:10px">Before</span><span class="lab" style="right:10px">After</span>
+</div>'''
 
 # ---------- materials ----------
 M=[
@@ -114,6 +121,10 @@ for slug,name,short,preset,problem,steps,note in M:
     path='fix-ai-%s-texture'%slug
     title='Fix AI %s Texture | Texture Correct'%short
     desc='How to fix AI-generated %s that looks too smooth or fake. What real %s looks like and the exact steps to add realistic texture in your browser.'%(short.lower(),short.lower())
+    if slug=='carpet':
+        EXH=CARPET_DEMO;EXC='A real result: a ChatGPT carpet with a scribbly, swirly pattern, corrected with the Carpet preset. The curtain, vacuum head and chair were left unselected. Drag to compare.'
+    else:
+        EXH=BA;EXC='A real result: a ChatGPT concrete wall with artificial scribbly grain, corrected with the Concrete preset. The metal box and everything outside the wall were left unselected. Settings differ by material.'
     steps_html=''.join('<li>%s</li>'%s for s in steps)
     others=''.join('<li><a href="/fix-ai-%s-texture">%s</a></li>'%(s2,n2) for s2,n2,_,_,_,_,_ in M if s2!=slug)
     body=f'''<p>{problem}</p>
@@ -123,8 +134,8 @@ for slug,name,short,preset,problem,steps,note in M:
 <ol>{steps_html}</ol>
 <p>{note}</p>
 <h2>Example</h2>
-{BA}
-<p class="cap">A real result: a ChatGPT concrete wall with artificial scribbly grain, corrected with the Concrete preset. The metal box and everything outside the wall were left unselected. Settings differ by material.</p>
+{EXH}
+<p class="cap">{EXC}</p>
 <h2>Other materials</h2>
 <ul>{others}</ul>
 <p>Background: <a href="/why-ai-images-look-too-smooth">why AI images look too smooth</a>, and the <a href="/blog">blog</a> for longer guides.</p>'''
