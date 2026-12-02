@@ -47,7 +47,7 @@ def page(path,title,desc,h1,body,jsonld,og='/og.jpg'):
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TQNCHSNS"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
+  function gtag(){{dataLayer.push(arguments);}}
   gtag('js', new Date());
 </script>
 </head>
@@ -101,6 +101,10 @@ M=[
  'AI asphalt is often a flat dark gradient. Real asphalt has exposed aggregate, tight granular texture, patches, cracks and oil staining.',
  ['Select the paved area.','Choose Asphalt.','Use a small scale and high density for tight aggregate texture.','Keep depth moderate; harsh relief looks like gravel.','Layer a second pass on worn lanes or edges.'],
  'Useful for roads, driveways and parking lots in generated scenes.'),
+('carpet','Carpet','Carpet','Carpet',
+ 'AI carpet often looks like a flat, blurry colour fill or a printed pattern with no fibre in it. Real carpet has dense short fibres or loops, tiny shadows between tufts, uneven pile direction and wear where it gets walked on.',
+ ['Select the carpet only, leaving furniture, skirting boards and the floor edge unselected.','Choose Carpet. It uses a small scale and full density for fibre-sized detail.','Keep depth low to moderate; deep relief looks like grass or fur.','Raise irregularity on worn paths and lower it in sheltered corners so the pile does not look uniform.','Run a second light pass with a different seed if the carpet fills a large part of the image.'],
+ 'Works for living rooms, offices, hotels and restoration scenes where the carpet needs to read as real fibre, not a flat colour.'),
 ('water-damage','Water-damaged surfaces','Water damage','Water-damaged surface',
  'AI water damage is often a clean brown stain on a smooth wall. Real damage includes swelling, bubbling paint, peeling, efflorescence, softened material and uneven texture around the stain.',
  ['Select the damaged region and a margin around it.','Choose Water-damaged surface.','Use higher irregularity and depth than for dry surfaces.','Apply a second pass with a different seed on the worst area for layered damage.','Leave the original stain colour; the tool changes surface relief, not hue.'],
@@ -129,7 +133,7 @@ for slug,name,short,preset,problem,steps,note in M:
 # materials hub
 items=''.join('<li><a href="/fix-ai-%s-texture">%s</a></li>'%(s,n) for s,n,_,_,_,_,_ in M)
 page('materials','AI Image Texture Fixes by Material | Texture Correct',
- 'Guides for fixing smooth, fake-looking AI-generated surfaces by material: concrete, drywall, plaster, wood, brick, stone, asphalt and water damage.',
+ 'Guides for fixing smooth, fake-looking AI-generated surfaces by material: concrete, drywall, plaster, wood, brick, stone, asphalt, carpet and water damage.',
  'Fix AI image textures by material',
  f'<p>Each material fails in a different way in AI images, so each needs different settings. Pick the surface you are fixing.</p><ul>{items}</ul>{CTA}',
  [crumbs([('Home','/'),('Materials','/materials')])])
