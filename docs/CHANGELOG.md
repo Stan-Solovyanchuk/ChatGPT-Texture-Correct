@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased: one Concrete preset
+- Merged ChatGPT concrete fix into Concrete (calm 100%, calm size 9, photo detail).
+
 ## Unreleased: photo detail, auto-select, live selection
 - Added "Real concrete photo detail" (high-passed CC0 ambientCG Concrete034, embedded in the app) with a fineness slider; ChatGPT concrete fix and Concrete presets use it.
 - Photo detail now adds a lit relief layer ("Photo detail relief") for crisp, non-fuzzy concrete; finer detail map.

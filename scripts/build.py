@@ -68,8 +68,8 @@ CTA='<a class="cta" href="/app">Open Texture Correct</a>'
 M=[
 ('concrete','Concrete','Concrete','Concrete',
  'AI concrete usually comes out as polished slab, repeating hair-like grain, or a smeared gradient. Real concrete has pinholes (bug holes), small aggregate pits, hairline cracks, trowel marks and uneven staining.',
- ['Select only the concrete, not the floor, trim or objects in front of it.','Choose the ChatGPT concrete fix preset if the wall has scribbly or swirly grain, or the Concrete preset for plain smooth concrete.','If the surface has a scribbly or swirly pattern, raise Calm existing pattern toward 100% so the generator\'s fake grain is flattened before new texture is added.','Start at medium intensity. Concrete should look rough but not like sandpaper; lower depth if the lighting starts to look wrong.'],
- 'The example on this page is this case: a concrete wall with artificial scribbly grain, fixed with the ChatGPT concrete fix preset (concrete style with real concrete photo detail 1.5, fineness 1.5, relief 2, scale 10, intensity 0.25, depth 0.65, density 1, fine grain 0.4, calm at 100% with calm size 9). Use that preset first when the generator\'s pattern, not smoothness, is the problem.'),
+ ['Select only the concrete, not the floor, trim or objects in front of it.','Choose the Concrete preset. It also removes the scribbly or swirly grain ChatGPT draws on walls.','If the surface has a scribbly or swirly pattern, raise Calm existing pattern toward 100% so the generator\'s fake grain is flattened before new texture is added.','Start at medium intensity. Concrete should look rough but not like sandpaper; lower depth if the lighting starts to look wrong.'],
+ 'The example on this page is this case: a concrete wall with artificial scribbly grain, fixed with the Concrete preset (concrete style with real concrete photo detail 1.5, fineness 1.5, relief 2, scale 10, intensity 0.25, depth 0.65, density 1, fine grain 0.4, calm at 100% with calm size 9). Use that preset first when the generator\'s pattern, not smoothness, is the problem.'),
 ('drywall','Drywall','Drywall','Damaged drywall',
  'AI drywall tends to be perfectly flat and uniform, even when the prompt says damaged. Real drywall shows paper facing, joint compound ridges, screw dimples, torn paper, crumbling gypsum and water softening.',
  ['Select the wall area, leaving the damaged edges, holes and exposed gypsum alone if they already look right.','Choose Damaged drywall (pitted style, higher irregularity).','Use a larger scale than for concrete so the texture reads as broken paper and compound, not fine grain.','Add a second pass on the damage itself with a different seed and higher depth.','Keep intensity moderate on undamaged areas; drywall is smoother than people expect outside the damage.'],
@@ -113,7 +113,7 @@ for slug,name,short,preset,problem,steps,note in M:
 <p>{note}</p>
 <h2>Example</h2>
 {BA}
-<p class="cap">A real result: a ChatGPT concrete wall with artificial scribbly grain, corrected with the ChatGPT concrete fix preset. The metal box and everything outside the wall were left unselected. Settings differ by material.</p>
+<p class="cap">A real result: a ChatGPT concrete wall with artificial scribbly grain, corrected with the Concrete preset. The metal box and everything outside the wall were left unselected. Settings differ by material.</p>
 <h2>Other materials</h2>
 <ul>{others}</ul>
 <p>Background: <a href="/why-ai-images-look-too-smooth">why AI images look too smooth</a>, and the <a href="/blog">blog</a> for longer guides.</p>'''
@@ -179,7 +179,7 @@ P.append(('fix-ai-concrete-texture-example','Real Example: Fixing ChatGPT Concre
 f'''<p>This is the problem Texture Correct was built for. ChatGPT generated a dark concrete wall. At a distance it passes. Up close, the surface is covered in scribbly, hair-like strands that no real concrete has.</p>
 {BA}
 <h2>Settings used</h2>
-<ul><li>Selection: the concrete wall only. The electrical box, railing, steps and puddle were not selected.</li><li>Preset: ChatGPT concrete fix (concrete style with real concrete photo detail 1.5, fineness 1.5, relief 2, scale 10, intensity 0.25, depth 0.65, density 1, fine grain 0.4, calm size 9).</li><li>Calm existing pattern: 100%.</li></ul>
+<ul><li>Selection: the concrete wall only. The electrical box, railing, steps and puddle were not selected.</li><li>Preset: Concrete (concrete style with real concrete photo detail 1.5, fineness 1.5, relief 2, scale 10, intensity 0.25, depth 0.65, density 1, fine grain 0.4, calm size 9).</li><li>Calm existing pattern: 100%.</li></ul>
 <h2>Why calm first</h2>
 <p>Adding rough texture on top of the scribble pattern would keep the scribbles. The tool subtracts the small-scale pattern first, then adds procedural concrete: fine sand grit, scattered bug holes of different sizes, pale aggregate flecks and soft mottling. It is one pass with one preset. The output above is the unretouched result of one pass.</p>
 <p>Try your own image in the <a href="/app">tool</a>, or read the <a href="/fix-ai-concrete-texture">concrete guide</a>.</p>'''))
