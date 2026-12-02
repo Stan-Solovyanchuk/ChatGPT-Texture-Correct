@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased: smarter auto-select, preset fix
+- Fixed: the Concrete preset did not apply on load (dropdown said Concrete but sliders were defaults).
+- Auto-select is edge-aware and texture-aware, cuts thin leaks, and remembers Alt-clicked regions as not-this examples.
+- Apply now clears the selection so you see the result; Re-select last brings it back to redo with new settings.
+
 ## Unreleased: one Concrete preset
 - Merged ChatGPT concrete fix into Concrete (calm 100%, calm size 9, photo detail).
 

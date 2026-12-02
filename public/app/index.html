@@ -70,6 +70,7 @@ button.on{background:#2f6fe4;border-color:#2f6fe4}
   <div class="row">
     <button id="bInvert">Invert</button>
     <button id="bClear">Clear selection</button>
+    <button id="bReselect" disabled title="Bring back the selection you last applied, so you can change a setting and apply it again">Re-select last</button>
   </div>
 
   <h3>Material preset</h3>
@@ -405,6 +406,7 @@ const cv=$('cv'),ov=$('ov'),cx=cv.getContext('2d'),ox=ov.getContext('2d',{willRe
 const workCan=document.createElement('canvas'),maskCan=document.createElement('canvas'),mctx=maskCan.getContext('2d',{willReadFrequently:true});
 const prevMaskCan=document.createElement('canvas'),pmctx=prevMaskCan.getContext('2d',{willReadFrequently:true});
 const history=[],redo=[];
+let lastSel=null,lastLive=null;
 let liveBase=null; // image before the current selection was first applied; re-applying always starts from here
 let fileName='image';
 
@@ -430,7 +432,7 @@ async function loadFile(f){
   origCan.width=W;origCan.height=H;origCan.getContext('2d').putImageData(orig,0,0);
   z=1;
   initPreview();
-  history.length=0;redo.length=0;liveBase=null;
+  history.length=0;redo.length=0;liveBase=null;wandNeg=[];lastSel=lastLive=null;$('bReselect').disabled=true;
   $('drop').style.display='none';$('stage').style.display='block';fitStage();
   ['bApply','bCompare','bExport'].forEach(i=>$(i).disabled=false);
   updateButtons();schedule();
@@ -513,32 +515,70 @@ function stroke(a,b){
   schedule(true);
 }
 
-// auto-select (magic wand on a smoothed copy, tolerant to texture)
+// auto-select: edge-aware region growing on a smoothed copy (ignores grain, stops at structural edges)
 function wand(p,subtract){
   if(!origPrevData)return;
   const w=PW,h=PH,d=origPrevData.data,n=w*h;
   const x0=Math.max(0,Math.min(w-1,Math.round(p.x))),y0=Math.max(0,Math.min(h-1,Math.round(p.y)));
-  // smooth each channel so grain and scribbles don't break the region
-  const r=Math.max(2,Math.round(Math.max(w,h)/260));
-  let ch=[0,1,2].map(c=>{const a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=d[i*4+c];return boxBlurF(boxBlurF(a,w,h,r),w,h,r)});
+  const r=Math.max(2,Math.round(Math.max(w,h)/220));
+  const ch=[0,1,2].map(c=>{const a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=d[i*4+c];return boxBlurF(boxBlurF(boxBlurF(a,w,h,r),w,h,r),w,h,r)});
   const R=ch[0],G=ch[1],B=ch[2];
-  // seed = mean over a small patch around the click
-  let sr=0,sg=0,sb=0,sc=0,pr=Math.max(2,r*2);
+  const lum=new Float32Array(n);for(let i=0;i<n;i++)lum[i]=(R[i]+G[i]+B[i])/3;
+  // colour distance: brightness counts less than chroma so shading and stains on one surface still join
+  const dist=(i,r0,g0,b0)=>{const a=R[i]-r0,b2=G[i]-g0,c=B[i]-b0,y=(a+b2+c)/3,ca=a-y,cb=b2-y,cc=c-y;return Math.sqrt(0.36*y*y+1.6*(ca*ca+cb*cb+cc*cc))};
+  // structural edge strength (gradient of the smoothed image over a few pixels)
+  const e=Math.max(2,r*2),edge=new Float32Array(n);
+  for(let y=0;y<h;y++){const ya=Math.max(0,y-e),yb=Math.min(h-1,y+e);for(let x=0;x<w;x++){const xa=Math.max(0,x-e),xb=Math.min(w-1,x+e),i=y*w+x;
+    const gx=Math.abs(lum[y*w+xb]-lum[y*w+xa])*0.7+Math.abs(R[y*w+xb]-R[y*w+xa]-(B[y*w+xb]-B[y*w+xa]))*0.6;
+    const gy=Math.abs(lum[yb*w+x]-lum[ya*w+x])*0.7+Math.abs(R[yb*w+x]-R[ya*w+x]-(B[yb*w+x]-B[ya*w+x]))*0.6;
+    edge[i]=Math.hypot(gx,gy)/(xb-xa+yb-ya)*2}}
+  // local texture energy (strength of fine detail), a strong cue that separates a wall from a smooth floor or sky
+  const fine=new Float32Array(n);for(let i=0;i<n;i++){const o=i*4,l=(d[o]+d[o+1]+d[o+2])/3;fine[i]=Math.abs(l-lum[i])}
+  const te=boxBlurF(boxBlurF(fine,w,h,r*2),w,h,r*2);
+  const tol=P.tol,edgeT=tol*0.55;
+  // seed colour = mean of a small patch
+  let sr=0,sg=0,sb=0,sc=0;const pr=Math.max(2,r*2);
   for(let y=Math.max(0,y0-pr);y<=Math.min(h-1,y0+pr);y++)for(let x=Math.max(0,x0-pr);x<=Math.min(w-1,x0+pr);x++){const i=y*w+x;sr+=R[i];sg+=G[i];sb+=B[i];sc++}
   sr/=sc;sg/=sc;sb/=sc;
-  const tol=P.tol,reg=new Uint8Array(n);
-  // distance: brightness counts less than colour, so shading and stains across one surface still join
-  const dist=(i,r0,g0,b0)=>{const a=R[i]-r0,b2=G[i]-g0,c=B[i]-b0,y=(a+b2+c)/3;const ca=a-y,cb=b2-y,cc=c-y;return Math.sqrt(0.36*y*y+1.5*(ca*ca+cb*cb+cc*cc))};
-  const near=i=>dist(i,sr,sg,sb)<=tol*1.0;
-  const step=(i,j)=>dist(i,R[j],G[j],B[j])<=tol*0.18;
-  if($('contig').checked){
-    const q=new Int32Array(n);let qh=0,qt=0;const s0=y0*w+x0;reg[s0]=1;q[qt++]=s0;
+  const reg=new Uint8Array(n);
+  let ts=0;for(let y=Math.max(0,y0-pr);y<=Math.min(h-1,y0+pr);y++)for(let x=Math.max(0,x0-pr);x<=Math.min(w-1,x0+pr);x++)ts+=te[y*w+x];
+  ts=Math.max(0.6,ts/sc);const tlim=0.55+tol/45;
+  const tex=i=>Math.abs(Math.log(Math.max(0.6,te[i])/ts))<=tlim;
+  // regions the user removed with Alt-click act as "not this" examples: a pixel that looks more like one of them than like the clicked surface is never added
+  const D=(i,r0,g0,b0,t0)=>dist(i,r0,g0,b0)+14*Math.abs(Math.log(Math.max(0.6,te[i])/Math.max(0.6,t0)));
+  const notNeg=i=>{if(subtract||!wandNeg.length)return true;const dp=D(i,sr,sg,sb,ts);for(const q of wandNeg)if(D(i,q[0],q[1],q[2],q[3])<dp*0.9)return false;return true};
+  const ok=(i,mr,mg,mb)=>edge[i]<=edgeT&&tex(i)&&dist(i,mr,mg,mb)<=tol&&dist(i,sr,sg,sb)<=tol*1.7&&notNeg(i);
+  const grow=(seedIdx)=>{
+    const q=new Int32Array(n);let qh=0,qt=0;reg[seedIdx]=1;q[qt++]=seedIdx;
+    let mr=sr,mg=sg,mb=sb,cnt=1,ar=sr,ag=sg,ab=sb;
     while(qh<qt){const i=q[qh++],x=i%w,y=(i-x)/w;
-      if(x>0&&!reg[i-1]&&near(i-1)&&step(i-1,i)){reg[i-1]=1;q[qt++]=i-1}
-      if(x<w-1&&!reg[i+1]&&near(i+1)&&step(i+1,i)){reg[i+1]=1;q[qt++]=i+1}
-      if(y>0&&!reg[i-w]&&near(i-w)&&step(i-w,i)){reg[i-w]=1;q[qt++]=i-w}
-      if(y<h-1&&!reg[i+w]&&near(i+w)&&step(i+w,i)){reg[i+w]=1;q[qt++]=i+w}}
-  }else{for(let i=0;i<n;i++)if(near(i))reg[i]=1}
+      for(const j of [x>0?i-1:-1,x<w-1?i+1:-1,y>0?i-w:-1,y<h-1?i+w:-1]){
+        if(j<0||reg[j])continue;
+        if(ok(j,mr,mg,mb)){reg[j]=1;q[qt++]=j;cnt++;ar+=R[j];ag+=G[j];ab+=B[j];if((cnt&63)===0){mr=ar/cnt;mg=ag/cnt;mb=ab/cnt}}
+      }}
+    return qt;
+  };
+  if($('contig').checked){grow(y0*w+x0)}
+  else{for(let i=0;i<n;i++)if(edge[i]<=edgeT&&tex(i)&&dist(i,sr,sg,sb)<=tol)reg[i]=1}
+  // cut thin leaks: erode, keep the part connected to the click, grow back within the original region
+  const er=Math.max(2,r),tmp=new Float32Array(n);
+  for(let i=0;i<n;i++)tmp[i]=reg[i];
+  const eroded=boxBlurF(boxBlurF(tmp,w,h,er),w,h,er);
+  const core=new Uint8Array(n);for(let i=0;i<n;i++)core[i]=eroded[i]>0.97?1:0;
+  const keep=new Uint8Array(n);
+  {
+    let s0=-1,best=1e9;
+    for(let i=0;i<n;i++)if(core[i]){const x=i%w,y=(i-x)/w,dd=(x-x0)*(x-x0)+(y-y0)*(y-y0);if(dd<best){best=dd;s0=i}}
+    if(s0>=0){
+      const q=new Int32Array(n);let qh=0,qt=0;keep[s0]=1;q[qt++]=s0;
+      while(qh<qt){const i=q[qh++],x=i%w,y=(i-x)/w;
+        for(const j of [x>0?i-1:-1,x<w-1?i+1:-1,y>0?i-w:-1,y<h-1?i+w:-1])if(j>=0&&core[j]&&!keep[j]){keep[j]=1;q[qt++]=j}}
+      // dilate back by the erosion radius, limited to the grown region
+      const kf=new Float32Array(n);for(let i=0;i<n;i++)kf[i]=keep[i];
+      const dil=boxBlurF(boxBlurF(kf,w,h,er),w,h,er);
+      for(let i=0;i<n;i++)reg[i]=(reg[i]&&dil[i]>0.03)?1:0;
+    }
+  }
   // fill small holes (stains, specks) but not big enclosed objects
   const seen=new Uint8Array(n),maxHole=n*0.004,q2=new Int32Array(n);
   for(let s=0;s<n;s++){
@@ -549,6 +589,8 @@ function wand(p,subtract){
       for(const j of [x>0?i-1:-1,x<w-1?i+1:-1,y>0?i-w:-1,y<h-1?i+w:-1])if(j>=0&&!reg[j]&&!seen[j]){seen[j]=1;q2[qt++]=j}}
     if(!touch&&qt<maxHole)for(let k=0;k<qt;k++)reg[q2[k]]=1;
   }
+  if(subtract)wandNeg.push([sr,sg,sb,ts]);
+  wandReg=reg;
   const tc=document.createElement('canvas');tc.width=w;tc.height=h;
   const id=new ImageData(w,h);for(let i=0;i<n;i++)if(reg[i]){id.data[i*4]=id.data[i*4+1]=id.data[i*4+2]=255;id.data[i*4+3]=255}
   tc.getContext('2d').putImageData(id,0,0);
@@ -557,7 +599,9 @@ function wand(p,subtract){
   status((subtract?'Removed ':'Selected ')+Math.round(cnt/n*100)+'% of the image. Click more to add, Alt-click to remove.');
   schedule();
 }
-$('bClear').onclick=()=>{mctx.clearRect(0,0,W,H);liveBase=null;rebuildBase();schedule()};
+let wandReg=null,wandNeg=[];
+$('bClear').onclick=()=>{mctx.clearRect(0,0,W,H);wandNeg=[];liveBase=null;rebuildBase();schedule()};
+$('bReselect').onclick=()=>{if(!lastSel)return;mctx.clearRect(0,0,W,H);mctx.putImageData(lastSel,0,0);liveBase=lastLive;rebuildBase();schedule();status('Last selection restored. Change a setting, then Apply to redo it from the original.')};
 $('bInvert').onclick=()=>{mctx.save();mctx.globalCompositeOperation='xor';mctx.fillStyle='#fff';mctx.fillRect(0,0,W,H);mctx.restore();schedule()};
 
 function drawOverlay(){
@@ -614,13 +658,16 @@ async function applyNow(){
   const r=roughen(liveBase,full.mask,P,1,full.bb);
   work=new ImageData(r.data,W,H);
   rebuildBase();
+  // clear the selection so the applied result is visible; "Re-select last" brings it back for another pass
+  lastSel=mctx.getImageData(0,0,W,H);lastLive=liveBase;liveBase=null;mctx.clearRect(0,0,W,H);
+  rebuildBase();$('bReselect').disabled=false;
   $('bApply').disabled=false;updateButtons();schedule();
-  status('Applied. The selection stays: change a slider and press Apply again to redo it, or Clear selection to lock it in.');
+  status('Applied. Not quite right? Press Re-select last, change a setting and Apply again.');
   return true;
 }
 $('bApply').onclick=applyNow;
 function updateButtons(){$('bUndo').disabled=!history.length;$('bRedo').disabled=!redo.length}
-function undo(){if(!history.length)return;liveBase=null;redo.push(work);work=history.pop();rebuildBase();updateButtons();schedule();status('Undone')}
+function undo(){if(!history.length)return;liveBase=null;lastSel=lastLive=null;$('bReselect').disabled=true;redo.push(work);work=history.pop();rebuildBase();updateButtons();schedule();status('Undone')}
 function redoIt(){if(!redo.length)return;liveBase=null;history.push(work);work=redo.pop();rebuildBase();updateButtons();schedule();status('Redone')}
 $('bUndo').onclick=undo;$('bRedo').onclick=redoIt;
 addEventListener('keydown',e=>{
@@ -652,6 +699,7 @@ $('exportclose').onclick=()=>{$('exportview').style.display='none'};
 $('bOpen').onclick=()=>$('file').click();
 $('file').onchange=e=>loadFile(e.target.files[0]);
 ['dragover','drop'].forEach(ev=>addEventListener(ev,e=>{e.preventDefault();if(ev==='drop'&&e.dataTransfer.files[0])loadFile(e.dataTransfer.files[0])}));
+$('preset').dispatchEvent(new Event('change')); // apply the first preset (Concrete) on load so the sliders match it
 </script>
 <noscript><p>Texture Correct needs JavaScript. It runs entirely in your browser and never uploads your image.</p></noscript>
 <nav aria-label="Guides" style="position:absolute;left:-9999px"><a href="/">Home</a> <a href="/materials">Materials</a> <a href="/blog">Blog</a> <a href="/why-ai-images-look-too-smooth">Why AI images look too smooth</a></nav>
