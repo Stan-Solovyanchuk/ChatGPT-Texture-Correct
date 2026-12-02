@@ -213,7 +213,8 @@ function roughen(src,mask,P,cs,bb){
       let s=-(gx*lx+gy*ly)/grms,hv=(Hh[hi]-hm)/hs;
       s=s>2.2?2.2:(s<-2.2?-2.2:s);hv=hv>2.2?2.2:(hv<-2.2?-2.2:hv);
       let mult=1+factor*(s*0.9+hv*0.5);
-      if(DT){const px=xx/cs/tsc,py=yy/cs/tsc;let dv=(dsmp(px+tox,py+toy)+dsmp((px*0.62-py*0.45)+tox2,(px*0.45+py*0.62)+toy2))*0.7071;dv=dv>3?3:(dv<-3?-3:dv);mult*=1+P.photo*0.11*dv}
+      if(DT){const px=xx/cs/tsc,py=yy/cs/tsc;let dv=(dsmp(px+tox,py+toy)+dsmp((px*0.62-py*0.45)+tox2,(px*0.45+py*0.62)+toy2))*0.7071;dv=dv>3?3:(dv<-3?-3:dv);let bs=0;if(P.bump>0){const hh=0.6/tsc,u1=px+tox,v1=py+toy;bs=-((dsmp(u1+hh,v1)-dsmp(u1-hh,v1))*lx+(dsmp(u1,v1+hh)-dsmp(u1,v1-hh))*ly)*0.5;bs=bs>3?3:(bs<-3?-3:bs)}
+        mult*=1+P.photo*(0.11*dv+P.bump*0.09*bs)}
       if(AL){let al=AL[hi]*(P.grain>0?P.grain:1);if(al>0.22)al=0.22;mult*=1+al}
       if(hv<-0.8)mult*=1-(P.softpit?0.06:0.14)*P.depth*P.intensity*Math.min(2,-hv-0.8);
       if(mult<(P.softpit||AL?0.5:0.2))mult=(P.softpit||AL)?0.5:0.2;

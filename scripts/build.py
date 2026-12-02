@@ -6,9 +6,15 @@ SITE='https://texture-correct.vercel.app'
 TODAY='2026-12-02'
 NAV='<nav><a class="mark" href="/">Texture Correct</a><a href="/app">Open the tool</a><a href="/materials">Materials</a><a href="/blog">Blog</a></nav>'
 FOOT='<footer>Texture Correct runs entirely in your browser. Your images are not uploaded anywhere. Not affiliated with OpenAI. <a href="/">Home</a> · <a href="/app">Tool</a> · <a href="/materials">Materials</a> · <a href="/blog">Blog</a> · <a href="/why-ai-images-look-too-smooth">Guide</a></footer>'
-BA='''<div class="ba"><figure><img src="/img/concrete-before.jpg" width="994" height="724" alt="AI-generated dark concrete wall covered in scribbly, hair-like artificial grain" loading="lazy"><figcaption>Before: ChatGPT output</figcaption></figure><figure><img src="/img/concrete-after.jpg" width="994" height="724" alt="The same concrete wall after Texture Correct, with the scribble pattern replaced by an irregular, pitted concrete surface" loading="lazy"><figcaption>After: Texture Correct</figcaption></figure></div>'''
+BA='''<div class="ba"><figure><picture><source type="image/webp" srcset="/img/concrete-before-640.webp 640w, /img/concrete-before.webp 994w" sizes="(max-width:700px) 100vw, 700px"><img src="/img/concrete-before.jpg" width="994" height="724" alt="AI-generated dark concrete wall covered in scribbly, hair-like artificial grain" loading="lazy"></picture><figcaption>Before: ChatGPT output</figcaption></figure><figure><picture><source type="image/webp" srcset="/img/concrete-after-640.webp 640w, /img/concrete-after.webp 994w" sizes="(max-width:700px) 100vw, 700px"><img src="/img/concrete-after.jpg" width="994" height="724" alt="The same concrete wall after Texture Correct, with the scribble pattern replaced by an irregular, pitted concrete surface" loading="lazy"></picture><figcaption>After: Texture Correct</figcaption></figure></div>'''
 
-def page(path,title,desc,h1,body,jsonld,og='/og.png'):
+def seo_title(t):
+    full=t+' | Texture Correct'
+    if len(full)<=60:return full
+    if len(t)<=60:return t
+    return t[:57].rsplit(' ',1)[0]+'...'
+
+def page(path,title,desc,h1,body,jsonld,og='/og.jpg'):
     url=SITE+('/'+path if path else '/')
     ld=''.join('<script type="application/ld+json">%s</script>'%json.dumps(j) for j in jsonld)
     html=f'''<!DOCTYPE html>
@@ -27,6 +33,10 @@ def page(path,title,desc,h1,body,jsonld,og='/og.png'):
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{SITE}{og}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
@@ -51,7 +61,7 @@ def page(path,title,desc,h1,body,jsonld,og='/og.png'):
 def crumbs(items):
     return {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":i+1,"name":n,"item":SITE+u} for i,(n,u) in enumerate(items)]}
 def article(headline,path,desc):
-    return {"@context":"https://schema.org","@type":"Article","headline":headline,"description":desc,"datePublished":TODAY,"dateModified":TODAY,"mainEntityOfPage":SITE+'/'+path,"author":{"@type":"Organization","name":"Texture Correct"},"image":SITE+"/og.png"}
+    return {"@context":"https://schema.org","@type":"Article","headline":headline,"description":desc,"datePublished":TODAY,"dateModified":TODAY,"mainEntityOfPage":SITE+'/'+path,"author":{"@type":"Organization","name":"Texture Correct"},"image":SITE+"/og.jpg"}
 CTA='<a class="cta" href="/app">Open Texture Correct</a>'
 
 # ---------- materials ----------
@@ -59,7 +69,7 @@ M=[
 ('concrete','Concrete','Concrete','Concrete',
  'AI concrete usually comes out as polished slab, repeating hair-like grain, or a smeared gradient. Real concrete has pinholes (bug holes), small aggregate pits, hairline cracks, trowel marks and uneven staining.',
  ['Select only the concrete, not the floor, trim or objects in front of it.','Choose the ChatGPT concrete fix preset if the wall has scribbly or swirly grain, or the Concrete preset for plain smooth concrete.','If the surface has a scribbly or swirly pattern, raise Calm existing pattern toward 100% so the generator\'s fake grain is flattened before new texture is added.','Start at medium intensity. Concrete should look rough but not like sandpaper; lower depth if the lighting starts to look wrong.'],
- 'The example on this page is this case: a concrete wall with artificial scribbly grain, fixed with the ChatGPT concrete fix preset (concrete style with real concrete photo detail 1.3, scale 10, intensity 0.25, depth 0.65, density 1, fine grain 0.4, calm at 100% with calm size 9). Use that preset first when the generator\'s pattern, not smoothness, is the problem.'),
+ 'The example on this page is this case: a concrete wall with artificial scribbly grain, fixed with the ChatGPT concrete fix preset (concrete style with real concrete photo detail 1.5, fineness 1.5, relief 2, scale 10, intensity 0.25, depth 0.65, density 1, fine grain 0.4, calm at 100% with calm size 9). Use that preset first when the generator\'s pattern, not smoothness, is the problem.'),
 ('drywall','Drywall','Drywall','Damaged drywall',
  'AI drywall tends to be perfectly flat and uniform, even when the prompt says damaged. Real drywall shows paper facing, joint compound ridges, screw dimples, torn paper, crumbling gypsum and water softening.',
  ['Select the wall area, leaving the damaged edges, holes and exposed gypsum alone if they already look right.','Choose Damaged drywall (pitted style, higher irregularity).','Use a larger scale than for concrete so the texture reads as broken paper and compound, not fine grain.','Add a second pass on the damage itself with a different seed and higher depth.','Keep intensity moderate on undamaged areas; drywall is smoother than people expect outside the damage.'],
@@ -91,7 +101,7 @@ M=[
 ]
 for slug,name,short,preset,problem,steps,note in M:
     path='fix-ai-%s-texture'%slug
-    title='Fix AI-Generated %s Texture: Make It Look Real | Texture Correct'%short
+    title='Fix AI %s Texture | Texture Correct'%short
     desc='How to fix AI-generated %s that looks too smooth or fake. What real %s looks like and the exact steps to add realistic texture in your browser.'%(short.lower(),short.lower())
     steps_html=''.join('<li>%s</li>'%s for s in steps)
     others=''.join('<li><a href="/fix-ai-%s-texture">%s</a></li>'%(s2,n2) for s2,n2,_,_,_,_,_ in M if s2!=slug)
@@ -111,7 +121,7 @@ for slug,name,short,preset,problem,steps,note in M:
 
 # materials hub
 items=''.join('<li><a href="/fix-ai-%s-texture">%s</a></li>'%(s,n) for s,n,_,_,_,_,_ in M)
-page('materials','AI Image Texture Fixes by Material: Concrete, Drywall, Wood and More | Texture Correct',
+page('materials','AI Image Texture Fixes by Material | Texture Correct',
  'Guides for fixing smooth, fake-looking AI-generated surfaces by material: concrete, drywall, plaster, wood, brick, stone, asphalt and water damage.',
  'Fix AI image textures by material',
  f'<p>Each material fails in a different way in AI images, so each needs different settings. Pick the surface you are fixing.</p><ul>{items}</ul>{CTA}',
@@ -126,7 +136,7 @@ P=[
 <h2>Fix the surface afterwards</h2>
 <p>When the composition is right and only a surface is wrong, correct that surface instead of regenerating. Select the area in <a href="/app">Texture Correct</a>, pick the material, and apply. Everything outside the selection stays the same.</p>
 <h2>When the texture is the problem, not the lack of it</h2>
-<p>Sometimes ChatGPT does not make a surface too smooth. It fills it with scribbly, hair-like or swirly grain. Adding more texture on top makes that worse. The Calm existing pattern setting reduces the fake grain first, then adds new relief. See <a href="/fix-ai-concrete-texture-example">the concrete example</a> and <a href="/materials">material guides</a>.</p>
+<p>Sometimes ChatGPT does not make a surface too smooth. It fills it with scribbly, hair-like or swirly grain. Adding more texture on top makes that worse. The Calm existing pattern setting reduces the fake grain first, then adds new relief. See <a href="/blog/fix-ai-concrete-texture-example">the concrete example</a> and <a href="/materials">material guides</a>.</p>
 <h2>Check at 100%</h2>
 <p>Zoom to full size before exporting. Realism problems that disappear in a small preview show up in the final image.</p>'''),
 ('does-prompting-for-rough-texture-work','Does Prompting for Rough Texture Work in AI Images?','Why asking an image generator for rough, damaged or weathered texture often fails, and what to do when the result is still too smooth.',
@@ -169,7 +179,7 @@ P.append(('fix-ai-concrete-texture-example','Real Example: Fixing ChatGPT Concre
 f'''<p>This is the problem Texture Correct was built for. ChatGPT generated a dark concrete wall. At a distance it passes. Up close, the surface is covered in scribbly, hair-like strands that no real concrete has.</p>
 {BA}
 <h2>Settings used</h2>
-<ul><li>Selection: the concrete wall only. The electrical box, railing, steps and puddle were not selected.</li><li>Preset: ChatGPT concrete fix (concrete style with real concrete photo detail 1.3, scale 10, intensity 0.25, depth 0.65, density 1, fine grain 0.4, calm size 9).</li><li>Calm existing pattern: 100%.</li></ul>
+<ul><li>Selection: the concrete wall only. The electrical box, railing, steps and puddle were not selected.</li><li>Preset: ChatGPT concrete fix (concrete style with real concrete photo detail 1.5, fineness 1.5, relief 2, scale 10, intensity 0.25, depth 0.65, density 1, fine grain 0.4, calm size 9).</li><li>Calm existing pattern: 100%.</li></ul>
 <h2>Why calm first</h2>
 <p>Adding rough texture on top of the scribble pattern would keep the scribbles. The tool subtracts the small-scale pattern first, then adds procedural concrete: fine sand grit, scattered bug holes of different sizes, pale aggregate flecks and soft mottling. It is one pass with one preset. The output above is the unretouched result of one pass.</p>
 <p>Try your own image in the <a href="/app">tool</a>, or read the <a href="/fix-ai-concrete-texture">concrete guide</a>.</p>'''))
@@ -178,7 +188,7 @@ page_urls=[]
 li=''
 for slug,title,desc,body in P:
     path='blog/'+slug
-    page(path,title+' | Texture Correct',desc,title,body+'<p><a href="/blog">All posts</a></p>',[article(title,path,desc),crumbs([('Home','/'),('Blog','/blog'),(title,'/'+path)])])
+    page(path,seo_title(title),desc,title,body+'<p><a href="/blog">All posts</a></p>',[article(title,path,desc),crumbs([('Home','/'),('Blog','/blog'),(title,'/'+path)])])
     li+='<li><a href="/blog/%s">%s</a><br><span class="cap">%s</span></li>'%(slug,title,desc)
 page('blog','Texture Correct Blog: Fixing AI Image Textures',
  'Guides on fixing smooth or fake-looking AI-generated images, realistic surface texture, and using AI visuals responsibly.',

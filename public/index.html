@@ -3,21 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fix Too-Smooth AI Images: Add Realistic Texture to ChatGPT Images | Texture Correct</title>
+<title>Fix Too-Smooth AI Images | Texture Correct</title>
 <meta name="description" content="Free tool to fix AI-generated images with smooth, fake-looking surfaces. Select concrete, drywall, plaster or wood and add realistic texture. Runs in your browser.">
 <link rel="canonical" href="https://texture-correct.vercel.app/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#1c1c1e">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Texture Correct">
-<meta property="og:title" content="Fix Too-Smooth AI Images: Add Realistic Texture to ChatGPT Images | Texture Correct">
+<meta property="og:title" content="Fix Too-Smooth AI Images | Texture Correct">
 <meta property="og:description" content="Free tool to fix AI-generated images with smooth, fake-looking surfaces. Select concrete, drywall, plaster or wood and add realistic texture. Runs in your browser.">
 <meta property="og:url" content="https://texture-correct.vercel.app/">
-<meta property="og:image" content="https://texture-correct.vercel.app/og.png">
+<meta property="og:image" content="https://texture-correct.vercel.app/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Fix Too-Smooth AI Images: Add Realistic Texture to ChatGPT Images | Texture Correct">
+<meta name="twitter:title" content="Fix Too-Smooth AI Images | Texture Correct">
 <meta name="twitter:description" content="Free tool to fix AI-generated images with smooth, fake-looking surfaces. Select concrete, drywall, plaster or wood and add realistic texture. Runs in your browser.">
-<meta name="twitter:image" content="https://texture-correct.vercel.app/og.png">
+<meta name="twitter:image" content="https://texture-correct.vercel.app/og.jpg">
 <link rel="stylesheet" href="/style.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Texture Correct", "url": "https://texture-correct.vercel.app/", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (web browser)", "description": "Free browser tool that adds realistic surface texture to selected areas of AI-generated images, such as concrete, drywall, plaster, wood and stone.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why do ChatGPT images look too smooth or fake?", "acceptedAnswer": {"@type": "Answer", "text": "Image generators tend to produce clean, averaged surfaces. Fine, irregular detail such as pores in concrete, plaster grain or wood fibre is hard for them to invent convincingly, so surfaces often come out polished, evenly textured or covered in repeating grain."}}, {"@type": "Question", "name": "How do I make AI-generated concrete, drywall or wood look more realistic?", "acceptedAnswer": {"@type": "Answer", "text": "Add irregular surface detail to just that area instead of regenerating the whole image. In Texture Correct you paint over the surface, choose a material preset, adjust scale and depth, and apply it. Colors and lighting are kept."}}, {"@type": "Question", "name": "Does it change the rest of my image?", "acceptedAnswer": {"@type": "Answer", "text": "No. The effect is applied only inside your selection, with a feathered edge so there is no visible border. Everything outside the selection is left unchanged."}}, {"@type": "Question", "name": "Does it export at full resolution?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The preview runs on a reduced-size copy for speed, but applying and exporting run at the original resolution of your image."}}, {"@type": "Question", "name": "Are my images uploaded to a server?", "acceptedAnswer": {"@type": "Answer", "text": "No. Texture Correct is a static web page and all processing happens in your browser."}}, {"@type": "Question", "name": "Is this the same as adding noise or a grain filter?", "acceptedAnswer": {"@type": "Answer", "text": "No. A grain filter adds uniform noise. Texture Correct builds irregular, multi-scale bump detail, shades it like real surface relief, with fine grain and pores so the new texture matches."}}]}</script>
@@ -31,8 +35,8 @@
 <a class="cta" href="/app">Open Texture Correct</a>
 
 <div id="demo" role="img" aria-label="Before and after: a ChatGPT-generated concrete wall with scribbly artificial grain on the left, the same wall with realistic concrete texture on the right">
-  <img id="a" src="/img/concrete-before.jpg" width="994" height="724" alt="ChatGPT-generated concrete wall covered in scribbly, hair-like artificial grain">
-  <img id="b" src="/img/concrete-after.jpg" width="994" height="724" alt="The same wall after Texture Correct with realistic pitted concrete texture">
+  <picture><source type="image/webp" srcset="/img/concrete-before-640.webp 640w, /img/concrete-before.webp 994w" sizes="(max-width:700px) 100vw, 700px"><img id="a" fetchpriority="high" decoding="async" src="/img/concrete-before.jpg" width="994" height="724" alt="ChatGPT-generated concrete wall covered in scribbly, hair-like artificial grain"></picture>
+  <picture><source type="image/webp" srcset="/img/concrete-after-640.webp 640w, /img/concrete-after.webp 994w" sizes="(max-width:700px) 100vw, 700px"><img id="b" decoding="async" src="/img/concrete-after.jpg" width="994" height="724" alt="The same wall after Texture Correct with realistic pitted concrete texture"></picture>
   <div id="bar"></div>
   <span class="lab" style="left:10px">Before: ChatGPT</span><span class="lab" style="right:10px">After: Texture Correct</span>
 </div>

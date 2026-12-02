@@ -29,3 +29,5 @@ footer a{color:#9a9aa3}
 .ba figure{margin:0}.ba img{width:100%;height:auto;display:block;border-radius:4px}
 .ba figcaption{font-size:13px;color:#8a8a93;margin-top:4px}
 @media(max-width:560px){.ba{grid-template-columns:1fr}}
+
+picture{display:contents}

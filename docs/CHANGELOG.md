@@ -2,7 +2,9 @@
 
 ## Unreleased: photo detail, auto-select, live selection
 - Added "Real concrete photo detail" (high-passed CC0 ambientCG Concrete034, embedded in the app) with a fineness slider; ChatGPT concrete fix and Concrete presets use it.
+- Photo detail now adds a lit relief layer ("Photo detail relief") for crisp, non-fuzzy concrete; finer detail map.
 - Removed the "Borrow real detail" slider and code.
+- Technical SEO: shorter titles, full /app metadata, WebP images, caching and security headers, 404 page, scripts/seo-check.py lint.
 - Added Auto-select (click a surface; Alt-click removes; tolerance and connected-area options).
 - The selection now stays after Apply; changing a slider and pressing Apply again redoes it from the original, Clear selection locks it in.
 
