@@ -15,7 +15,7 @@ a{color:#7fa8f5}
 .cta:hover{background:#3d7bf0}
 ul,ol{margin:0 0 24px;padding-left:22px;color:#c4c4cb}
 li{margin-bottom:6px}
-#demo,.demo{position:relative;width:100%;aspect-ratio:12/7;background:#000;border-radius:4px;overflow:hidden;touch-action:none;cursor:ew-resize;user-select:none}
+#demo,.demo{position:relative;width:100%;aspect-ratio:12/7;background:#000;border-radius:4px;overflow:hidden;touch-action:pan-y;cursor:ew-resize;user-select:none}
 #demo canvas,.demo canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #bar,.bar{position:absolute;top:0;bottom:0;width:2px;background:#fff;left:50%;margin-left:-1px;pointer-events:none}
 .lab{position:absolute;bottom:10px;font-size:12px;background:#000a;color:#fff;padding:3px 8px;border-radius:3px;pointer-events:none}
