@@ -188,19 +188,19 @@ function concreteFields(pw,ph,x0,y0,k,P,seed){
 function concreteFields0(pw,ph,x0,y0,k,P,seed){
   const rnd=mulberry32(seed*131+17),n=pw*ph,sc=Math.max(0.3,P.scale/10);
   
-  const sand=normF(gnoise(rnd,pw,ph,Math.max(0.55,0.8*k*sc)));
-  const grit=normF(gnoise(rnd,pw,ph,Math.max(1.1,2.2*k*sc)));
-  const mid=normF(gnoise(rnd,pw,ph,Math.max(2,6*k*sc)));
+  const sand=normF(gnoise(rnd,pw,ph,Math.max(0.5,0.55*k*sc)));
+  const grit=normF(gnoise(rnd,pw,ph,Math.max(0.9,1.2*k*sc)));
+  const mid=normF(gnoise(rnd,pw,ph,Math.max(1.8,2.8*k*sc)));
   const big=normF(gnoise(rnd,pw,ph,Math.max(4,22*k*sc)));
   const H=new Float32Array(n),A=new Float32Array(n);
   const nz=normF(gnoise(rnd,pw,ph,Math.max(8,60*k*sc)));
   for(let i=0;i<n;i++){
     const g=0.65+0.7/(1+Math.exp(-1.6*nz[i]));
-    H[i]=g*(0.4*sand[i]+0.7*grit[i])+0.6*mid[i]+0.3*big[i];
-    A[i]=g*(0.07*sand[i]+0.07*grit[i])+0.06*mid[i]+0.05*big[i];
+    H[i]=g*(0.9*sand[i]+0.8*grit[i])+0.22*mid[i]+0.08*big[i];
+    A[i]=g*(0.08*sand[i]+0.07*grit[i])+0.03*mid[i]+0.03*big[i];
   }
   // bug holes: power-law sizes, elliptical bowls with a darker core and slightly raised rim
-  const area=pw*ph/(k*k*sc*sc),N=Math.round(P.density*area*0.0006);
+  const area=pw*ph/(k*k*sc*sc),N=Math.round(P.density*area*0.00085);
   for(let p=0;p<N;p++){
     const cx=rnd()*pw,cy=rnd()*ph,u=rnd();
     let r=(1.5+2.4*(Math.pow(1-u,-0.6)-1))*1.7*k*sc;if(r>7*k*sc*1.7)r=7*k*sc*1.7;if(r<1.1)r=1.1;
@@ -213,7 +213,7 @@ function concreteFields0(pw,ph,x0,y0,k,P,seed){
     }
   }
   // pale aggregate flecks: small bright blobs
-  const NF=Math.round(P.density*area*0.0009);
+  const NF=Math.round(P.density*area*0.0013);
   for(let p=0;p<NF;p++){
     const cx=rnd()*pw,cy=rnd()*ph,r=(0.8+1.6*rnd())*Math.max(0.8,k*sc),R=Math.ceil(r)+1,amp=0.04+0.06*rnd();
     for(let y=Math.max(0,Math.floor(cy-R));y<Math.min(ph,cy+R);y++)for(let x=Math.max(0,Math.floor(cx-R));x<Math.min(pw,cx+R);x++){
@@ -300,7 +300,7 @@ function roughen(src,mask,P,cs,bb){
       let s=-(gx*lx+gy*ly)/grms,hv=(Hh[hi]-hm)/hs;
       s=s>2.2?2.2:(s<-2.2?-2.2:s);hv=hv>2.2?2.2:(hv<-2.2?-2.2:hv);
       let mult=1+factor*(s*0.9+hv*0.5);
-      if(AL)mult*=1+AL[hi]*(P.grain>0?P.grain:1);
+      if(AL){let al=AL[hi]*(P.grain>0?P.grain:1);if(al>0.22)al=0.22;mult*=1+al}
       if(hv<-0.8)mult*=1-(P.softpit?0.06:0.14)*P.depth*P.intensity*Math.min(2,-hv-0.8);
       if(mult<(P.softpit||AL?0.5:0.2))mult=(P.softpit||AL)?0.5:0.2;
       let add=(mult-1)*14;
@@ -333,9 +333,9 @@ const SLIDERS=[
   ['calmR','Calm size (0 = auto)',0,30,0.5,0]
 ];
 const PRESETS={
-  'ChatGPT concrete fix':{intensity:.27,scale:10,irregularity:0,depth:.65,density:1,blend:1,stretch:0,angle:0,borrow:0,calm:1,calmR:9,grain:.45,style:'concrete'},
+  'ChatGPT concrete fix':{intensity:.3,scale:10,irregularity:0,depth:.65,density:1,blend:1,stretch:0,angle:0,borrow:0,calm:1,calmR:9,grain:.5,style:'concrete'},
   'Custom':null,
-  'Concrete':{intensity:.27,scale:10,irregularity:0,depth:.65,density:1,blend:1,stretch:0,angle:0,borrow:0,calm:0.3,calmR:0,grain:.45,style:'concrete'},
+  'Concrete':{intensity:.3,scale:10,irregularity:0,depth:.65,density:1,blend:1,stretch:0,angle:0,borrow:0,calm:0.3,calmR:0,grain:.5,style:'concrete'},
   'Rough plaster':{intensity:.5,scale:14,irregularity:.7,depth:.45,density:.5,blend:1,stretch:0,angle:0,borrow:.3,calm:0.4,calmR:0,grain:0,style:'fbm'},
   'Damaged drywall':{intensity:.65,scale:18,irregularity:.85,depth:.6,density:.45,blend:1,stretch:0,angle:0,borrow:.35,calm:0.5,calmR:0,grain:0,style:'pitted'},
   'Brick':{intensity:.6,scale:7,irregularity:.5,depth:.6,density:.8,blend:1,stretch:0,angle:0,borrow:.4,calm:0.2,calmR:0,grain:0,style:'fbm'},

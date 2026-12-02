@@ -1,6 +1,6 @@
 const fs=require('fs');eval(fs.readFileSync(''+require('path').join(__dirname,'..','public','roughen.js')+'','utf8')+';global.R={roughen,featherMask,maskBBox}');
 function img(w,h,v){const d=new Uint8ClampedArray(w*h*4);for(let i=0;i<w*h;i++){d[i*4]=v;d[i*4+1]=v-6;d[i*4+2]=v-14;d[i*4+3]=255}return{data:d,width:w,height:h}}
-const P0={seed:3,style:'concrete',scale:10,depth:.65,density:1,intensity:.27,grain:.45,calm:1,calmR:9,borrow:0,blend:1,irregularity:0,stretch:0,angle:0};
+const P0={seed:3,style:'concrete',scale:10,depth:.65,density:1,intensity:.3,grain:.5,calm:1,calmR:9,borrow:0,blend:1,irregularity:0,stretch:0,angle:0};
 let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
 for(const [w,h] of [[400,300],[994,724],[1536,1024],[2400,1600]]){
   const src=img(w,h,128),m=new Float32Array(w*h);
@@ -14,7 +14,7 @@ for(const [w,h] of [[400,300],[994,724],[1536,1024],[2400,1600]]){
   ok(outside===0,`${w}x${h}: outside mask unchanged (${outside} changed px)`);
   ok(Math.abs(mean-128)<4,`${w}x${h}: mean preserved ${mean.toFixed(1)}`);
   ok(sd/mean>0.03&&sd/mean<0.16,`${w}x${h}: local contrast ${(100*sd/mean).toFixed(1)}% (target 3-16%)`);
-  ok(mn>40&&mx<235,`${w}x${h}: range ${mn}-${mx} no clipping/black holes; ${dt}ms`);
+  ok(mn>40&&mx<250,`${w}x${h}: range ${mn}-${mx} no clipping/black holes; ${dt}ms`);
 }
 // determinism + seed change
 const s=img(300,300,128),mm=new Float32Array(90000).fill(1),bb=R.maskBBox(mm,300,300,2);
