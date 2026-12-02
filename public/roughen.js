@@ -56,12 +56,13 @@ function maskBBox(mask,w,h,pad){
 }
 const hpCache=new WeakMap();
 function getHP(src,r){
-  const c=hpCache.get(src);if(c&&c.r===r)return c.hp;
+  let mp=hpCache.get(src);if(!mp){mp=new Map();hpCache.set(src,mp)}
+  if(mp.has(r))return mp.get(r);
   const w=src.width,h=src.height,d=src.data,lum=new Float32Array(w*h);
   for(let i=0,j=0;i<lum.length;i++,j+=4)lum[i]=0.299*d[j]+0.587*d[j+1]+0.114*d[j+2];
   const bl=boxBlurF(boxBlurF(lum,w,h,r),w,h,r);
   for(let i=0;i<lum.length;i++)lum[i]-=bl[i];
-  hpCache.set(src,{r,hp:lum});return lum;
+  mp.set(r,lum);return lum;
 }
 // src: {data,width,height}; mask: Float32 (0..1, already feathered); P: params; cs: src pixels per full-res pixel
 function roughen(src,mask,P,cs,bb){
@@ -91,12 +92,12 @@ function roughen(src,mask,P,cs,bb){
       }
       let sum=0,amp=1,fr=f0,norm=0;
       for(let o=0;o<oct;o++){
-        let n=perlin(u*fr+o*17.3,v*fr+o*9.1);
+        const ra=o*0.83,cr=Math.cos(ra),sr=Math.sin(ra);let n=perlin((u*cr-v*sr)*fr+o*17.3,(u*sr+v*cr)*fr+o*9.1);
         if(P.style==='ridged'){n=1-Math.abs(n)*1.2;n=n*n*2-1}
         sum+=amp*n;norm+=amp;amp*=gain;fr*=2.03;
       }
       sum/=norm;
-      if(P.style==='pitted'){const pit=Math.max(0,-sum-0.12);sum=sum*0.6-pit*2.2}
+      if(P.style==='pitted'){const pit=Math.max(0,-sum-0.12);sum=sum*0.7-pit*(P.softpit?1.3:2.2)}
       if(irr>0){const am=Math.max(0.15,1+irr*1.1*perlin(u*f0*0.22+100,v*f0*0.22+50));sum*=am}
       Hh[k]=sum;
     }
@@ -119,6 +120,16 @@ function roughen(src,mask,P,cs,bb){
     const rnd=mulberry32((P.seed|0)*31+5);
     ox=(rnd()*w)|0;oy=(rnd()*h)|0;
   }
+  let gr=null;
+  if(P.grain>0){
+    const rg=mulberry32((P.seed|0)*57+11),n1=new Float32Array(bw*bh),n2=new Float32Array(bw*bh);
+    for(let i=0;i<n1.length;i++){n1[i]=rg()-0.5;n2[i]=rg()-0.5}
+    const b1=boxBlurF(n1,bw,bh,1),b2=boxBlurF(boxBlurF(n2,bw,bh,2),bw,bh,2);
+    gr=new Float32Array(bw*bh);
+    for(let i=0;i<gr.length;i++)gr[i]=b1[i]*2.6+b2[i]*9;
+  }
+  let hc=null;
+  if(P.calm>0){hc=getHP(src,Math.max(1,Math.round(P.calmR>0?P.calmR*Math.max(w,h)/1500:lambda*cs*0.3)))}
   for(let y=0;y<bh;y++){
     const yy=y0+y;
     for(let x=0;x<bw;x++){
@@ -129,13 +140,13 @@ function roughen(src,mask,P,cs,bb){
       let s=-(gx*lx+gy*ly)/grms,hv=(Hh[hi]-hm)/hs;
       s=s>2.2?2.2:(s<-2.2?-2.2:s);hv=hv>2.2?2.2:(hv<-2.2?-2.2:hv);
       let mult=1+factor*(s*0.9+hv*0.5);
-      if(hv<-0.8)mult*=1-0.14*P.depth*P.intensity*Math.min(2,-hv-0.8);
-      if(mult<0.2)mult=0.2;
+      if(hv<-0.8)mult*=1-(P.softpit?0.06:0.14)*P.depth*P.intensity*Math.min(2,-hv-0.8);
+      if(mult<(P.softpit?0.5:0.2))mult=P.softpit?0.5:0.2;
       let add=(mult-1)*14;
       if(hp){add+=hp[((yy+oy)%h)*w+((xx+ox)%w)]*P.borrow*1.1}
       const j=(yy*w+xx)*4;
       for(let c=0;c<3;c++){
-        const o=sd[j+c],t=o*mult+add;
+        const o=sd[j+c],t=(hc?o-hc[yy*w+xx]*P.calm:o)*(gr?mult*(1+gr[y*bw+x]*P.grain*0.5):mult)+add;
         out[j+c]=o+(t-o)*m;
       }
     }

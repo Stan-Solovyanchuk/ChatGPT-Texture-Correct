@@ -65,7 +65,7 @@ button.on{background:#2f6fe4;border-color:#2f6fe4}
     <input type="number" id="seed" value="7" style="width:80px">
     <button id="bSeed">New</button></div>
 
-  <p class="note">Zoom: Ctrl/Cmd + scroll or pinch, or the buttons. Hold Space and drag to pan. Preview runs on a reduced-size copy for speed. Apply and export always run at the full original resolution. Everything outside the selection is left untouched.</p>
+  <p class="note">Zoom: Ctrl/Cmd + scroll or pinch, or the buttons. Hold Space and drag to pan. Calm existing pattern removes the fake grain a generator already drew before new texture is added. Preview runs on a reduced-size copy for speed. Apply and export always run at the full original resolution. Everything outside the selection is left untouched.</p>
 </div>
 
 <div id="main">
@@ -145,12 +145,13 @@ function maskBBox(mask,w,h,pad){
 }
 const hpCache=new WeakMap();
 function getHP(src,r){
-  const c=hpCache.get(src);if(c&&c.r===r)return c.hp;
+  let mp=hpCache.get(src);if(!mp){mp=new Map();hpCache.set(src,mp)}
+  if(mp.has(r))return mp.get(r);
   const w=src.width,h=src.height,d=src.data,lum=new Float32Array(w*h);
   for(let i=0,j=0;i<lum.length;i++,j+=4)lum[i]=0.299*d[j]+0.587*d[j+1]+0.114*d[j+2];
   const bl=boxBlurF(boxBlurF(lum,w,h,r),w,h,r);
   for(let i=0;i<lum.length;i++)lum[i]-=bl[i];
-  hpCache.set(src,{r,hp:lum});return lum;
+  mp.set(r,lum);return lum;
 }
 // src: {data,width,height}; mask: Float32 (0..1, already feathered); P: params; cs: src pixels per full-res pixel
 function roughen(src,mask,P,cs,bb){
@@ -180,12 +181,12 @@ function roughen(src,mask,P,cs,bb){
       }
       let sum=0,amp=1,fr=f0,norm=0;
       for(let o=0;o<oct;o++){
-        let n=perlin(u*fr+o*17.3,v*fr+o*9.1);
+        const ra=o*0.83,cr=Math.cos(ra),sr=Math.sin(ra);let n=perlin((u*cr-v*sr)*fr+o*17.3,(u*sr+v*cr)*fr+o*9.1);
         if(P.style==='ridged'){n=1-Math.abs(n)*1.2;n=n*n*2-1}
         sum+=amp*n;norm+=amp;amp*=gain;fr*=2.03;
       }
       sum/=norm;
-      if(P.style==='pitted'){const pit=Math.max(0,-sum-0.12);sum=sum*0.6-pit*2.2}
+      if(P.style==='pitted'){const pit=Math.max(0,-sum-0.12);sum=sum*0.7-pit*(P.softpit?1.3:2.2)}
       if(irr>0){const am=Math.max(0.15,1+irr*1.1*perlin(u*f0*0.22+100,v*f0*0.22+50));sum*=am}
       Hh[k]=sum;
     }
@@ -208,6 +209,16 @@ function roughen(src,mask,P,cs,bb){
     const rnd=mulberry32((P.seed|0)*31+5);
     ox=(rnd()*w)|0;oy=(rnd()*h)|0;
   }
+  let gr=null;
+  if(P.grain>0){
+    const rg=mulberry32((P.seed|0)*57+11),n1=new Float32Array(bw*bh),n2=new Float32Array(bw*bh);
+    for(let i=0;i<n1.length;i++){n1[i]=rg()-0.5;n2[i]=rg()-0.5}
+    const b1=boxBlurF(n1,bw,bh,1),b2=boxBlurF(boxBlurF(n2,bw,bh,2),bw,bh,2);
+    gr=new Float32Array(bw*bh);
+    for(let i=0;i<gr.length;i++)gr[i]=b1[i]*2.6+b2[i]*9;
+  }
+  let hc=null;
+  if(P.calm>0){hc=getHP(src,Math.max(1,Math.round(P.calmR>0?P.calmR*Math.max(w,h)/1500:lambda*cs*0.3)))}
   for(let y=0;y<bh;y++){
     const yy=y0+y;
     for(let x=0;x<bw;x++){
@@ -218,13 +229,13 @@ function roughen(src,mask,P,cs,bb){
       let s=-(gx*lx+gy*ly)/grms,hv=(Hh[hi]-hm)/hs;
       s=s>2.2?2.2:(s<-2.2?-2.2:s);hv=hv>2.2?2.2:(hv<-2.2?-2.2:hv);
       let mult=1+factor*(s*0.9+hv*0.5);
-      if(hv<-0.8)mult*=1-0.14*P.depth*P.intensity*Math.min(2,-hv-0.8);
-      if(mult<0.2)mult=0.2;
+      if(hv<-0.8)mult*=1-(P.softpit?0.06:0.14)*P.depth*P.intensity*Math.min(2,-hv-0.8);
+      if(mult<(P.softpit?0.5:0.2))mult=P.softpit?0.5:0.2;
       let add=(mult-1)*14;
       if(hp){add+=hp[((yy+oy)%h)*w+((xx+ox)%w)]*P.borrow*1.1}
       const j=(yy*w+xx)*4;
       for(let c=0;c<3;c++){
-        const o=sd[j+c],t=o*mult+add;
+        const o=sd[j+c],t=(hc?o-hc[yy*w+xx]*P.calm:o)*(gr?mult*(1+gr[y*bw+x]*P.grain*0.5):mult)+add;
         out[j+c]=o+(t-o)*m;
       }
     }
@@ -241,22 +252,26 @@ const SLIDERS=[
   ['irregularity','Irregularity',0,1,0.01,0.6],
   ['depth','Contrast / depth',0,1,0.01,0.5],
   ['density','Texture density',0,1,0.01,0.6],
-  ['blend','Blend strength',0,1,0.01,1],
+  ['blend','Effect strength (100% = fully applied)',0,1,0.01,1],
   ['stretch','Grain stretch',0,1,0.01,0],
   ['angle','Grain angle',0,180,1,0],
-  ['borrow','Borrow real detail',0,1,0.01,0.3]
+  ['borrow','Borrow real detail',0,1,0.01,0.3],
+  ['calm','Calm existing pattern',0,1,0.01,0],
+  ['grain','Fine grain (aggregate)',0,1,0.01,0],
+  ['calmR','Calm size (0 = auto)',0,30,0.5,0]
 ];
 const PRESETS={
+  'ChatGPT concrete fix':{intensity:.85,scale:7,irregularity:.7,depth:.75,density:1,blend:1,stretch:0,angle:0,borrow:0,calm:1,calmR:9,grain:.85,style:'pitted'},
   'Custom':null,
-  'Concrete':{intensity:.6,scale:9,irregularity:.55,depth:.5,density:.75,blend:1,stretch:0,angle:0,borrow:.4,style:'pitted'},
-  'Rough plaster':{intensity:.5,scale:14,irregularity:.7,depth:.45,density:.5,blend:1,stretch:0,angle:0,borrow:.3,style:'fbm'},
-  'Damaged drywall':{intensity:.65,scale:18,irregularity:.85,depth:.6,density:.45,blend:1,stretch:0,angle:0,borrow:.35,style:'pitted'},
-  'Brick':{intensity:.6,scale:7,irregularity:.5,depth:.6,density:.8,blend:1,stretch:0,angle:0,borrow:.4,style:'fbm'},
-  'Natural stone':{intensity:.7,scale:16,irregularity:.8,depth:.7,density:.6,blend:1,stretch:0,angle:0,borrow:.3,style:'ridged'},
-  'Wood':{intensity:.55,scale:8,irregularity:.45,depth:.45,density:.7,blend:1,stretch:.8,angle:0,borrow:.35,style:'fbm'},
-  'Asphalt':{intensity:.8,scale:4,irregularity:.6,depth:.6,density:.95,blend:1,stretch:0,angle:0,borrow:.4,style:'pitted'},
-  'Dirt / soil':{intensity:.75,scale:10,irregularity:.9,depth:.6,density:.8,blend:1,stretch:0,angle:0,borrow:.4,style:'fbm'},
-  'Water-damaged surface':{intensity:.5,scale:20,irregularity:1,depth:.5,density:.4,blend:1,stretch:0,angle:0,borrow:.25,style:'fbm'}
+  'Concrete':{intensity:.6,scale:9,irregularity:.55,depth:.5,density:.75,blend:1,stretch:0,angle:0,borrow:.4,calm:0.5,calmR:0,grain:0,style:'pitted'},
+  'Rough plaster':{intensity:.5,scale:14,irregularity:.7,depth:.45,density:.5,blend:1,stretch:0,angle:0,borrow:.3,calm:0.4,calmR:0,grain:0,style:'fbm'},
+  'Damaged drywall':{intensity:.65,scale:18,irregularity:.85,depth:.6,density:.45,blend:1,stretch:0,angle:0,borrow:.35,calm:0.5,calmR:0,grain:0,style:'pitted'},
+  'Brick':{intensity:.6,scale:7,irregularity:.5,depth:.6,density:.8,blend:1,stretch:0,angle:0,borrow:.4,calm:0.2,calmR:0,grain:0,style:'fbm'},
+  'Natural stone':{intensity:.7,scale:16,irregularity:.8,depth:.7,density:.6,blend:1,stretch:0,angle:0,borrow:.3,calm:0.2,calmR:0,grain:0,style:'ridged'},
+  'Wood':{intensity:.55,scale:8,irregularity:.45,depth:.45,density:.7,blend:1,stretch:.8,angle:0,borrow:.35,calm:0.3,calmR:0,grain:0,style:'fbm'},
+  'Asphalt':{intensity:.8,scale:4,irregularity:.6,depth:.6,density:.95,blend:1,stretch:0,angle:0,borrow:.4,calm:0.3,calmR:0,grain:0,style:'pitted'},
+  'Dirt / soil':{intensity:.75,scale:10,irregularity:.9,depth:.6,density:.8,blend:1,stretch:0,angle:0,borrow:.4,calm:0.3,calmR:0,grain:0,style:'fbm'},
+  'Water-damaged surface':{intensity:.5,scale:20,irregularity:1,depth:.5,density:.4,blend:1,stretch:0,angle:0,borrow:.25,calm:0.3,calmR:0,grain:0,style:'fbm'}
 };
 const P={seed:7,style:'fbm',feather:8,brush:40};
 function addSlider(parent,key,label,min,max,step,val,onchange){
@@ -277,7 +292,7 @@ Object.keys(PRESETS).forEach(n=>{const o=document.createElement('option');o.text
 $('preset').addEventListener('change',()=>{
   const p=PRESETS[$('preset').value];if(!p)return;
   for(const k in sl)sl[k].set(p[k]);
-  $('style').value=p.style;P.style=p.style;schedule();
+  $('style').value=p.style;P.style=p.style;P.softpit=$('preset').value==='ChatGPT concrete fix';schedule();
 });
 $('style').addEventListener('change',()=>{P.style=$('style').value;$('preset').value='Custom';schedule()});
 $('seed').addEventListener('input',()=>{P.seed=parseInt($('seed').value)||0;schedule()});

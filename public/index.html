@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fix Too-Smooth AI Images: Add Realistic Texture to ChatGPT Images | Texture Correct</title>
+<meta name="description" content="Free tool to fix AI-generated images with smooth, fake-looking surfaces. Select concrete, drywall, plaster or wood and add realistic texture. Runs in your browser.">
+<link rel="canonical" href="https://texture-correct.vercel.app/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#1c1c1e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Texture Correct">
+<meta property="og:title" content="Fix Too-Smooth AI Images: Add Realistic Texture to ChatGPT Images | Texture Correct">
+<meta property="og:description" content="Free tool to fix AI-generated images with smooth, fake-looking surfaces. Select concrete, drywall, plaster or wood and add realistic texture. Runs in your browser.">
+<meta property="og:url" content="https://texture-correct.vercel.app/">
+<meta property="og:image" content="https://texture-correct.vercel.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fix Too-Smooth AI Images: Add Realistic Texture to ChatGPT Images | Texture Correct">
+<meta name="twitter:description" content="Free tool to fix AI-generated images with smooth, fake-looking surfaces. Select concrete, drywall, plaster or wood and add realistic texture. Runs in your browser.">
+<meta name="twitter:image" content="https://texture-correct.vercel.app/og.png">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Texture Correct", "url": "https://texture-correct.vercel.app/", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (web browser)", "description": "Free browser tool that adds realistic surface texture to selected areas of AI-generated images, such as concrete, drywall, plaster, wood and stone.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why do ChatGPT images look too smooth or fake?", "acceptedAnswer": {"@type": "Answer", "text": "Image generators tend to produce clean, averaged surfaces. Fine, irregular detail such as pores in concrete, plaster grain or wood fibre is hard for them to invent convincingly, so surfaces often come out polished, evenly textured or covered in repeating grain."}}, {"@type": "Question", "name": "How do I make AI-generated concrete, drywall or wood look more realistic?", "acceptedAnswer": {"@type": "Answer", "text": "Add irregular surface detail to just that area instead of regenerating the whole image. In Texture Correct you paint over the surface, choose a material preset, adjust scale and depth, and apply it. Colors and lighting are kept."}}, {"@type": "Question", "name": "Does it change the rest of my image?", "acceptedAnswer": {"@type": "Answer", "text": "No. The effect is applied only inside your selection, with a feathered edge so there is no visible border. Everything outside the selection is left unchanged."}}, {"@type": "Question", "name": "Does it export at full resolution?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The preview runs on a reduced-size copy for speed, but applying and exporting run at the original resolution of your image."}}, {"@type": "Question", "name": "Are my images uploaded to a server?", "acceptedAnswer": {"@type": "Answer", "text": "No. Texture Correct is a static web page and all processing happens in your browser."}}, {"@type": "Question", "name": "Is this the same as adding noise or a grain filter?", "acceptedAnswer": {"@type": "Answer", "text": "No. A grain filter adds uniform noise. Texture Correct builds irregular, multi-scale bump detail, shades it like real surface relief, and can borrow fine grain from elsewhere in your own picture so the new texture matches."}}]}</script>
+</head>
+<body>
+<main>
+<nav><a class="mark" href="/">Texture Correct</a><a href="/app">Open the tool</a><a href="/materials">Materials</a><a href="/blog">Blog</a></nav>
+<h1>Fix the surfaces that look too smooth in AI-generated images.</h1>
+<p>Image generators like ChatGPT tend to draw concrete, plaster, drywall and wood as polished and evenly textured, even when the surface is meant to be damaged or worn. Regenerating the whole picture changes everything else in it.</p>
+<p>Texture Correct lets you paint over just the surface you want to fix and adds irregular, photographic-looking texture to that area. The rest of the image stays exactly as it was.</p>
+<a class="cta" href="/app">Open Texture Correct</a>
+
+<div id="demo" role="img" aria-label="Before and after: a ChatGPT-generated concrete wall with scribbly artificial grain on the left, the same wall with realistic concrete texture on the right">
+  <img id="a" src="/img/concrete-before.jpg" width="994" height="724" alt="ChatGPT-generated concrete wall covered in scribbly, hair-like artificial grain">
+  <img id="b" src="/img/concrete-after.jpg" width="994" height="724" alt="The same wall after Texture Correct with realistic pitted concrete texture">
+  <div id="bar"></div>
+  <span class="lab" style="left:10px">Before: ChatGPT</span><span class="lab" style="right:10px">After: Texture Correct</span>
+</div>
+<p class="cap">Real result, one pass with the ChatGPT concrete fix preset on the wall only. Drag to compare.</p>
+
+<h2>How to make an AI image look more realistic</h2>
+<ol>
+<li>Open your image and paint or lasso the surface that looks fake.</li>
+<li>Pick a material and adjust texture scale, depth and irregularity until it matches the photo.</li>
+<li>Apply it, repeat on other areas with other settings, and export a PNG at the original resolution.</li>
+</ol>
+
+<h2>Materials it handles</h2>
+<p>Presets for concrete, rough plaster, damaged drywall, brick, natural stone, wood, asphalt, dirt and soil, and water-damaged surfaces. Each preset is a starting point: scale, depth, density, irregularity and a random seed are all adjustable per selection, so you can use different settings on different parts of the same image.</p>
+
+<h2>Why not just add grain or regenerate?</h2>
+<p>A grain filter lays the same noise over everything and looks like noise. Regenerating the image can alter the composition, objects and lighting you already liked. Texture Correct builds irregular multi-scale surface detail, shades it like real relief, keeps the original color and lighting of the area, and can borrow fine grain from elsewhere in your own picture so the new detail matches. <a href="/why-ai-images-look-too-smooth">Read why AI images come out too smooth</a>.</p>
+
+<h2>Common questions</h2>
+<h3>Why do ChatGPT images look too smooth or fake?</h3>
+<p>Image generators tend to produce clean, averaged surfaces. Fine, irregular detail such as pores in concrete, plaster grain or wood fibre is hard for them to invent convincingly, so surfaces often come out polished, evenly textured or covered in repeating grain.</p>
+<h3>How do I make AI-generated concrete, drywall or wood look more realistic?</h3>
+<p>Add irregular surface detail to just that area instead of regenerating the whole image. In Texture Correct you paint over the surface, choose a material preset, adjust scale and depth, and apply it. Colors and lighting are kept.</p>
+<h3>Does it change the rest of my image?</h3>
+<p>No. The effect is applied only inside your selection, with a feathered edge so there is no visible border. Everything outside the selection is left unchanged.</p>
+<h3>Does it export at full resolution?</h3>
+<p>Yes. The preview runs on a reduced-size copy for speed, but applying and exporting run at the original resolution of your image.</p>
+<h3>Are my images uploaded to a server?</h3>
+<p>No. Texture Correct is a static web page and all processing happens in your browser.</p>
+<h3>Is this the same as adding noise or a grain filter?</h3>
+<p>No. A grain filter adds uniform noise. Texture Correct builds irregular, multi-scale bump detail, shades it like real surface relief, and can borrow fine grain from elsewhere in your own picture so the new texture matches.</p>
+<footer>Texture Correct runs entirely in your browser. Your images are not uploaded anywhere. Not affiliated with OpenAI. <a href="/">Home</a> · <a href="/app">Tool</a> · <a href="/materials">Materials</a> · <a href="/blog">Blog</a> · <a href="/why-ai-images-look-too-smooth">Guide</a></footer>
+</main>
+<script src="/demo.js"></script>
+</body>
+</html>

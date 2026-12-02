@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why AI Images Look Too Smooth (and How to Fix the Texture) | Texture Correct</title>
+<meta name="description" content="Why ChatGPT and other AI image generators make concrete, drywall, plaster and wood look too smooth or fake, and practical ways to add realistic surface texture.">
+<link rel="canonical" href="https://texture-correct.vercel.app/why-ai-images-look-too-smooth">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#1c1c1e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Texture Correct">
+<meta property="og:title" content="Why AI Images Look Too Smooth (and How to Fix the Texture) | Texture Correct">
+<meta property="og:description" content="Why ChatGPT and other AI image generators make concrete, drywall, plaster and wood look too smooth or fake, and practical ways to add realistic surface texture.">
+<meta property="og:url" content="https://texture-correct.vercel.app/why-ai-images-look-too-smooth">
+<meta property="og:image" content="https://texture-correct.vercel.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Why AI Images Look Too Smooth (and How to Fix the Texture) | Texture Correct">
+<meta name="twitter:description" content="Why ChatGPT and other AI image generators make concrete, drywall, plaster and wood look too smooth or fake, and practical ways to add realistic surface texture.">
+<meta name="twitter:image" content="https://texture-correct.vercel.app/og.png">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Why AI-generated images look too smooth, and how to fix them", "datePublished": "2026-12-02", "dateModified": "2026-12-02", "mainEntityOfPage": "https://texture-correct.vercel.app/why-ai-images-look-too-smooth", "author": {"@type": "Organization", "name": "Texture Correct"}, "image": "https://texture-correct.vercel.app/og.png"}</script>
+</head>
+<body>
+<main>
+<nav><a class="mark" href="/">Texture Correct</a><a href="/app">Open the tool</a><a href="/materials">Materials</a><a href="/blog">Blog</a></nav>
+<h1>Why AI-generated images look too smooth, and how to fix them</h1>
+<p>If you have generated a damaged wall, a concrete slab or a flooded room and the surface looks airbrushed, covered in a repeating grain, or like a layer of synthetic bumps, you are seeing a common weakness of image generators. This page explains the usual causes and the fixes that work without redoing the whole image.</p>
+
+<h2>What "too smooth" looks like</h2>
+<ul>
+<li>Concrete that is flat and clean, or has an evenly repeating speckle.</li>
+<li>Damaged drywall or plaster that looks like a layer of identical bumps on top of a smooth wall.</li>
+<li>Wood with grain that is too regular, with no knots, wear or variation in scale.</li>
+<li>Brick, stone, asphalt and soil with no irregular chips, pits or grit.</li>
+<li>Water damage that looks like a soft gradient instead of staining that affects the surface itself.</li>
+</ul>
+
+<h2>Why it happens</h2>
+<p>Image generators build a picture by removing noise step by step. Clean, coherent shapes are easy for that process to produce. Fine, irregular, non-repeating detail is much harder, and models also tend to produce the polished look that people rate highly. Upscaling and compression can smooth detail further. The result is that surfaces which should be rough often come out tidy. Prompting for "rough" or "realistic" helps a little but rarely removes the problem.</p>
+
+<h2>Ways to fix it</h2>
+<h3>1. Regenerate with a more specific prompt</h3>
+<p>Naming the material, its condition and the lighting can help, but every regeneration changes the rest of the image too. This is slow when you only dislike one surface.</p>
+<h3>2. Add a grain or noise filter</h3>
+<p>Uniform noise adds texture everywhere and still reads as noise. It does not follow the shape of real surface relief.</p>
+<h3>3. Paint real texture over the surface</h3>
+<p>Photo editors let you overlay a texture photo, but matching scale, perspective and lighting takes time, and obvious stock texture looks pasted on.</p>
+<h3>4. Generate irregular texture in just the selected area</h3>
+<p>This is what <a href="/app">Texture Correct</a> does. You select the surface, choose a material, and it generates multi-scale irregular detail, shades it as surface relief, keeps the color and lighting that were already there, and blends the edge so there is no border. You can use different settings on different selections and export at the original resolution.</p>
+
+<h2>Tips for believable results</h2>
+<ul>
+<li>Start subtle. Real surfaces are rarely extreme, and a lower intensity usually looks better than a high one.</li>
+<li>Match scale to the scene. Texture detail that is too large or too fine for the camera distance looks wrong.</li>
+<li>Use irregularity for worn materials. Higher irregularity gives patchy variation instead of an even pattern.</li>
+<li>Roughen the surface, not the objects. Select only the wall, floor or material, and leave faces, text and fine objects alone.</li>
+<li>Zoom in to 100% and check the edges of each selection before exporting.</li>
+</ul>
+<a class="cta" href="/app">Try Texture Correct</a>
+<footer>Texture Correct runs entirely in your browser. Your images are not uploaded anywhere. Not affiliated with OpenAI. <a href="/">Home</a> · <a href="/app">Tool</a> · <a href="/why-ai-images-look-too-smooth">Guide</a></footer>
+</main>
+</body>
+</html>
