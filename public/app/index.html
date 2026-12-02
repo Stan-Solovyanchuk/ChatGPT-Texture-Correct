@@ -52,6 +52,14 @@ button.on{background:#2f6fe4;border-color:#2f6fe4}
 .note{font-size:12px;color:#8a8a93;margin-top:10px}
 #exportview{position:fixed;inset:0;background:#000d;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:9;padding:20px}
 #exportview img{max-width:92vw;max-height:80vh;background:#222}
+#tabs{display:none;gap:6px;padding:6px 14px;background:#1f1f23;border-bottom:1px solid #38383d;overflow-x:auto;align-items:center}
+.tab{display:flex;align-items:center;gap:6px;padding:3px 6px 3px 3px;border:1px solid #4a4a52;border-radius:6px;background:#2c2c31;cursor:pointer;flex:none;max-width:200px}
+.tab.on{border-color:#2f6fe4;background:#2a3550}
+.tab img{height:30px;width:auto;max-width:56px;border-radius:3px;display:block}
+.tab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.tab b{font-weight:400;color:#9a9aa3;padding:0 5px;border-radius:4px}
+.tab b:hover{background:#46464e;color:#fff}
+#tabs .add{flex:none;padding:4px 10px}
 </style>
 <!-- Google Tag Manager -->
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TQNCHSNS"></script>
@@ -108,10 +116,11 @@ button.on{background:#2f6fe4;border-color:#2f6fe4}
     <button id="bCompare" disabled>Hold to compare</button>
     <button id="bExport" disabled>Export PNG</button>
     <span class="sep"></span><button id="zOut" title="Zoom out (-)">−</button><button id="zFit" title="Fit (0)">Fit</button><button id="z100" title="Actual pixels (1)">100%</button><button id="zIn" title="Zoom in (+)">+</button><select id="pres" title="Preview resolution"><option value="1400">Preview: fast</option><option value="2800">Preview: sharper</option><option value="0">Preview: full res</option></select><span id="status">No image loaded</span>
-    <input type="file" id="file" accept="image/*" hidden>
+    <input type="file" id="file" accept="image/*" multiple hidden>
   </div>
+  <div id="tabs"></div>
   <div id="stagewrap">
-    <div id="drop"><b>Drop an image here</b><br>or use Open image.<br>Click a surface to auto-select it, tune the sliders, then Apply.</div>
+    <div id="drop"><b>Drop one or more images here</b><br>or use Open image. Drop more later to add them as tabs.<br>Click a surface to auto-select it, tune the sliders, then Apply.</div>
     <div id="stage" style="display:none"><canvas id="cv"></canvas><canvas id="ov"></canvas></div>
   </div>
 </div>
@@ -421,8 +430,9 @@ const history=[],redo=[];
 let lastSel=null,lastLive=null;
 let liveBase=null; // image before the current selection was first applied; re-applying always starts from here
 let fileName='image';
+const docs=[];let cur=-1;
 
-function status(t){$('status').textContent=t}
+function status(t){$('status').textContent=t;clearTimeout(window.__tt);window.__tt=setTimeout(renderTabs,500)}
 function tick(){return new Promise(r=>setTimeout(r,30))}
 function scaledData(source){
   const c=document.createElement('canvas');c.width=PW;c.height=PH;
@@ -434,6 +444,8 @@ async function loadFile(f){
   status('Loading…');await tick();
   let bmp;
   try{bmp=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){status('Could not read that image');return}
+  if(docs.length>=8){status('8 images are open. Close one first.');return}
+  if(cur>=0&&docs[cur])docs[cur]=snap();
   fileName=(f.name||'image').replace(/\.[^.]+$/,'');
   W=bmp.width;H=bmp.height;
   workCan.width=W;workCan.height=H;
@@ -444,10 +456,11 @@ async function loadFile(f){
   origCan.width=W;origCan.height=H;origCan.getContext('2d').putImageData(orig,0,0);
   z=1;
   initPreview();
-  history.length=0;redo.length=0;liveBase=null;wandNeg=[];lastSel=lastLive=null;$('bReselect').disabled=true;
+  history.length=0;redo.length=0;liveBase=null;wandNeg=[];lastSel=lastLive=null;$('bReselect').disabled=true;restoreCan=null;wandReg=null;
   $('drop').style.display='none';$('stage').style.display='block';fitStage();
   ['bApply','bCompare','bExport'].forEach(i=>$(i).disabled=false);
   updateButtons();schedule();
+  docs.push({name:fileName});cur=docs.length-1;renderTabs();
   status(W+' × '+H+' px. Click the surface to select it.');
 }
 const origCan=document.createElement('canvas');
@@ -756,10 +769,70 @@ $('bExport').onclick=async()=>{
   },'image/png');
 };
 $('exportclose').onclick=()=>{$('exportview').style.display='none'};
-// file input / drop
+// several images: each keeps its own edits, undo history and selection
+function thumbURL(){
+  if(!PW||!cv.width)return '';
+  const t=document.createElement('canvas');t.width=56;t.height=Math.max(1,Math.round(56*PH/PW));
+  t.getContext('2d').drawImage(cv,0,0,t.width,t.height);return t.toDataURL('image/jpeg',0.7);
+}
+function snap(){
+  return{name:fileName,thumb:thumbURL(),W,H,orig,work,liveBase,lastSel,lastLive,wandNeg:wandNeg.slice(),hist:history.slice(),rdo:redo.slice(),z,
+    mask:mctx.getImageData(0,0,W,H)};
+}
+function restore(d){
+  fileName=d.name;W=d.W;H=d.H;orig=d.orig;work=d.work;
+  workCan.width=W;workCan.height=H;
+  maskCan.width=W;maskCan.height=H;mctx.putImageData(d.mask,0,0);
+  origCan.width=W;origCan.height=H;origCan.getContext('2d').putImageData(orig,0,0);
+  restoreCan=null;wandReg=null;
+  history.length=0;history.push(...d.hist);redo.length=0;redo.push(...d.rdo);
+  liveBase=d.liveBase;lastSel=d.lastSel;lastLive=d.lastLive;wandNeg=d.wandNeg;
+  z=d.z;initPreview();
+  $('drop').style.display='none';$('stage').style.display='block';fitStage();
+  $('bReselect').disabled=!lastSel;['bApply','bCompare','bExport'].forEach(i=>$(i).disabled=false);
+  updateButtons();schedule();
+  status(fileName+': '+W+' × '+H+' px');
+}
+function renderTabs(){
+  const el=$('tabs');
+  if(!docs.length){el.style.display='none';el.innerHTML='';return}
+  el.style.display='flex';el.innerHTML='';
+  docs.forEach((d0,i)=>{
+    const d=i===cur?{name:fileName,thumb:thumbURL()||d0.thumb}:d0;
+    const t=document.createElement('div');t.className='tab'+(i===cur?' on':'');t.title=d.name;
+    if(d.thumb){const im=document.createElement('img');im.src=d.thumb;im.alt='';t.appendChild(im)}
+    const s=document.createElement('span');s.textContent=d.name;t.appendChild(s);
+    const x=document.createElement('b');x.textContent='×';x.title='Close this image';
+    x.onclick=e=>{e.stopPropagation();closeDoc(i)};t.appendChild(x);
+    t.onclick=()=>switchTo(i);el.appendChild(t);
+  });
+  const a=document.createElement('button');a.className='add';a.textContent='+ Add image';a.onclick=()=>$('file').click();el.appendChild(a);
+}
+function switchTo(i){
+  if(i===cur||!docs[i]||!docs[i].orig)return;
+  docs[cur]=snap();restore(docs[i]);cur=i;renderTabs();
+}
+function closeDoc(i){
+  if(i===cur&&history.length&&!confirm('Close this image? Export it first if you want to keep the edits.'))return;
+  if(i!==cur&&docs[i].hist&&docs[i].hist.length&&!confirm('Close this image? Export it first if you want to keep the edits.'))return;
+  if(i===cur){
+    docs.splice(i,1);
+    if(!docs.length){
+      cur=-1;work=orig=null;history.length=0;redo.length=0;liveBase=null;
+      $('stage').style.display='none';$('drop').style.display='';
+      ['bApply','bCompare','bExport'].forEach(id=>$(id).disabled=true);updateButtons();status('');
+    }else{cur=Math.min(i,docs.length-1);restore(docs[cur])}
+  }else{docs.splice(i,1);if(i<cur)cur--}
+  renderTabs();
+}
+async function loadMany(list){
+  for(const f of Array.from(list)){if(f.type&&!f.type.startsWith('image/'))continue;await loadFile(f)}
+}
+// file input / drop / paste
 $('bOpen').onclick=()=>$('file').click();
-$('file').onchange=e=>loadFile(e.target.files[0]);
-['dragover','drop'].forEach(ev=>addEventListener(ev,e=>{e.preventDefault();if(ev==='drop'&&e.dataTransfer.files[0])loadFile(e.dataTransfer.files[0])}));
+$('file').onchange=e=>{const l=Array.from(e.target.files);e.target.value='';loadMany(l)};
+['dragover','drop'].forEach(ev=>addEventListener(ev,e=>{e.preventDefault();if(ev==='drop'&&e.dataTransfer.files.length)loadMany(e.dataTransfer.files)}));
+addEventListener('paste',e=>{const l=Array.from((e.clipboardData&&e.clipboardData.files)||[]).filter(f=>f.type.startsWith('image/'));if(l.length){e.preventDefault();loadMany(l)}});
 $('preset').dispatchEvent(new Event('change')); // apply the first preset (Concrete) on load so the sliders match it
 </script>
 <noscript><p>Texture Correct needs JavaScript. It runs entirely in your browser and never uploads your image.</p></noscript>
