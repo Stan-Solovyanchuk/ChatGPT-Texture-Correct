@@ -60,6 +60,7 @@ button.on{background:#2f6fe4;border-color:#2f6fe4}
       <option value="fbm">Organic (fractal)</option>
       <option value="ridged">Ridged (cracks, stone)</option>
       <option value="pitted">Pitted (pores, pits)</option>
+      <option value="concrete">Concrete (procedural)</option>
     </select></div>
   <div class="row"><label>Random seed</label>
     <input type="number" id="seed" value="7" style="width:80px">
@@ -120,13 +121,11 @@ function boxBlurF(src,w,h,r){
       s+=src[o+Math.min(w-1,x+r+1)]-src[o+Math.max(0,x-r)];
     }
   }
-  for(let x=0;x<w;x++){
-    let s=0;
-    for(let i=-r;i<=r;i++)s+=tmp[Math.min(h-1,Math.max(0,i))*w+x];
-    for(let y=0;y<h;y++){
-      out[y*w+x]=s/d;
-      s+=tmp[Math.min(h-1,y+r+1)*w+x]-tmp[Math.max(0,y-r)*w+x];
-    }
+  const cs=new Float32Array(w);
+  for(let i=-r;i<=r;i++){const o=Math.min(h-1,Math.max(0,i))*w;for(let x=0;x<w;x++)cs[x]+=tmp[o+x]}
+  for(let y=0;y<h;y++){
+    const o=y*w,a1=Math.min(h-1,y+r+1)*w,a0=Math.max(0,y-r)*w;
+    for(let x=0;x<w;x++){out[o+x]=cs[x]/d;cs[x]+=tmp[a1+x]-tmp[a0+x]}
   }
   return out;
 }
@@ -154,6 +153,76 @@ function getHP(src,r){
   mp.set(r,lum);return lum;
 }
 // src: {data,width,height}; mask: Float32 (0..1, already feathered); P: params; cs: src pixels per full-res pixel
+
+function upBilinear(a,sw,sh,w,h){
+  const o=new Float32Array(w*h),fx=sw/w,fy=sh/h;
+  for(let y=0;y<h;y++){
+    const yy=Math.min(sh-1.001,Math.max(0,(y+0.5)*fy-0.5)),y0=yy|0,ty=yy-y0;
+    for(let x=0;x<w;x++){
+      const xx=Math.min(sw-1.001,Math.max(0,(x+0.5)*fx-0.5)),x0=xx|0,tx=xx-x0,i=y0*sw+x0;
+      o[y*w+x]=(a[i]*(1-tx)+a[i+1]*tx)*(1-ty)+(a[i+sw]*(1-tx)+a[i+sw+1]*tx)*ty;
+    }
+  }
+  return o;
+}
+// gaussian-filtered white noise; large sigmas are generated at reduced resolution and upsampled
+function gnoise(rnd,w,h,sigma){
+  const f=sigma>=12?4:(sigma>=2.5?2:1);
+  const sw=Math.ceil(w/f),sh=Math.ceil(h/f),a=new Float32Array(sw*sh);
+  for(let i=0;i<a.length;i++)a[i]=rnd()+rnd()+rnd()-1.5;
+  const b=gblur(a,sw,sh,sigma/f);
+  return f===1?b:upBilinear(b,sw,sh,w,h);
+}
+function gblur(a,w,h,sigma){
+  const bw=Math.max(1,Math.round((Math.sqrt(4*sigma*sigma+1)-1)/2));
+  let o=a;for(let i=0;i<3;i++)o=boxBlurF(o,w,h,bw);return o;
+}
+function normF(a){let m=0,v=0;const n=a.length;for(let i=0;i<n;i++)m+=a[i];m/=n;for(let i=0;i<n;i++){const d=a[i]-m;v+=d*d}const sd=Math.sqrt(v/n)||1;for(let i=0;i<n;i++)a[i]=(a[i]-m)/sd;return a}
+// Procedural concrete: blurred white noise at several scales (no lattice), bug holes, aggregate speckle.
+let cfCache=null;
+function concreteFields(pw,ph,x0,y0,k,P,seed){
+  const key=[pw,ph,k,P.scale,P.density,seed].join('|');
+  if(cfCache&&cfCache.key===key)return cfCache.val;
+  const val=concreteFields0(pw,ph,x0,y0,k,P,seed);cfCache={key,val};return val;
+}
+function concreteFields0(pw,ph,x0,y0,k,P,seed){
+  const rnd=mulberry32(seed*131+17),n=pw*ph,sc=Math.max(0.3,P.scale/10);
+  
+  const sand=normF(gnoise(rnd,pw,ph,Math.max(0.55,0.8*k*sc)));
+  const grit=normF(gnoise(rnd,pw,ph,Math.max(1.1,2.2*k*sc)));
+  const mid=normF(gnoise(rnd,pw,ph,Math.max(2,6*k*sc)));
+  const big=normF(gnoise(rnd,pw,ph,Math.max(4,22*k*sc)));
+  const H=new Float32Array(n),A=new Float32Array(n);
+  const nz=normF(gnoise(rnd,pw,ph,Math.max(8,60*k*sc)));
+  for(let i=0;i<n;i++){
+    const g=0.65+0.7/(1+Math.exp(-1.6*nz[i]));
+    H[i]=g*(0.4*sand[i]+0.7*grit[i])+0.6*mid[i]+0.3*big[i];
+    A[i]=g*(0.07*sand[i]+0.07*grit[i])+0.06*mid[i]+0.05*big[i];
+  }
+  // bug holes: power-law sizes, elliptical bowls with a darker core and slightly raised rim
+  const area=pw*ph/(k*k*sc*sc),N=Math.round(P.density*area*0.0006);
+  for(let p=0;p<N;p++){
+    const cx=rnd()*pw,cy=rnd()*ph,u=rnd();
+    let r=(1.5+2.4*(Math.pow(1-u,-0.6)-1))*1.7*k*sc;if(r>7*k*sc*1.7)r=7*k*sc*1.7;if(r<1.1)r=1.1;
+    const asp=0.6+0.8*rnd(),th=(rnd()<0.7?(rnd()-0.5)*1.05:rnd()*Math.PI),ct=Math.cos(th),st=Math.sin(th);
+    const dpt=(0.5+0.5*rnd())*(0.6+r/(3*k*sc)),R=Math.ceil(r*1.5)+1;
+    for(let y=Math.max(0,Math.floor(cy-R));y<Math.min(ph,cy+R);y++)for(let x=Math.max(0,Math.floor(cx-R));x<Math.min(pw,cx+R);x++){
+      const dx=x-cx,dy=y-cy,ex=(dx*ct+dy*st)/(r*asp),ey=(-dx*st+dy*ct)/r,d2=ex*ex+ey*ey;
+      if(d2<1){const b=Math.sqrt(1-d2);H[y*pw+x]-=dpt*b*2.2;A[y*pw+x]-=0.30*b*b*b}
+      else if(d2<2.2){const q=(d2-1)/1.2;H[y*pw+x]+=dpt*0.18*Math.sin(q*Math.PI)}
+    }
+  }
+  // pale aggregate flecks: small bright blobs
+  const NF=Math.round(P.density*area*0.0009);
+  for(let p=0;p<NF;p++){
+    const cx=rnd()*pw,cy=rnd()*ph,r=(0.8+1.6*rnd())*Math.max(0.8,k*sc),R=Math.ceil(r)+1,amp=0.04+0.06*rnd();
+    for(let y=Math.max(0,Math.floor(cy-R));y<Math.min(ph,cy+R);y++)for(let x=Math.max(0,Math.floor(cx-R));x<Math.min(pw,cx+R);x++){
+      const dx=x-cx,dy=y-cy,d2=(dx*dx+dy*dy)/(r*r);if(d2<1){A[y*pw+x]+=amp*(1-d2);H[y*pw+x]+=0.5*(1-d2)}
+    }
+  }
+  return{H,A};
+}
+function calmSub(v){const a=Math.abs(v)/40;return v/(1+a*a*a*a)}
 function roughen(src,mask,P,cs,bb){
   const w=src.width,h=src.height,sd=src.data;
   const out=new Uint8ClampedArray(sd);
@@ -169,8 +238,10 @@ function roughen(src,mask,P,cs,bb){
   const stretch=1/(1+P.stretch*6);
   const irr=P.irregularity;
   const Hh=new Float32Array(pw*(bh+2));
+  let AL=null;
+  if(P.style==='concrete'){const cf=concreteFields(pw,bh+2,x0,y0,Math.max(w,h)/1500,P,P.seed|0);Hh.set(cf.H);AL=cf.A}
   let k=0;
-  for(let y=-1;y<bh+1;y++){
+  for(let y=-1;y<bh+1&&P.style!=='concrete';y++){
     const fy=(y0+y)/cs;
     for(let x=-1;x<bw+1;x++,k++){
       const fx=(x0+x)/cs;
@@ -229,13 +300,14 @@ function roughen(src,mask,P,cs,bb){
       let s=-(gx*lx+gy*ly)/grms,hv=(Hh[hi]-hm)/hs;
       s=s>2.2?2.2:(s<-2.2?-2.2:s);hv=hv>2.2?2.2:(hv<-2.2?-2.2:hv);
       let mult=1+factor*(s*0.9+hv*0.5);
+      if(AL)mult*=1+AL[hi]*(P.grain>0?P.grain:1);
       if(hv<-0.8)mult*=1-(P.softpit?0.06:0.14)*P.depth*P.intensity*Math.min(2,-hv-0.8);
-      if(mult<(P.softpit?0.5:0.2))mult=P.softpit?0.5:0.2;
+      if(mult<(P.softpit||AL?0.5:0.2))mult=(P.softpit||AL)?0.5:0.2;
       let add=(mult-1)*14;
       if(hp){add+=hp[((yy+oy)%h)*w+((xx+ox)%w)]*P.borrow*1.1}
       const j=(yy*w+xx)*4;
       for(let c=0;c<3;c++){
-        const o=sd[j+c],t=(hc?o-hc[yy*w+xx]*P.calm:o)*(gr?mult*(1+gr[y*bw+x]*P.grain*0.5):mult)+add;
+        const o=sd[j+c],t=(hc?o-calmSub(hc[yy*w+xx])*P.calm:o)*(gr?mult*(1+gr[y*bw+x]*P.grain*0.5):mult)+add;
         out[j+c]=o+(t-o)*m;
       }
     }
@@ -261,9 +333,9 @@ const SLIDERS=[
   ['calmR','Calm size (0 = auto)',0,30,0.5,0]
 ];
 const PRESETS={
-  'ChatGPT concrete fix':{intensity:.85,scale:7,irregularity:.7,depth:.75,density:1,blend:1,stretch:0,angle:0,borrow:0,calm:1,calmR:9,grain:.85,style:'pitted'},
+  'ChatGPT concrete fix':{intensity:.27,scale:10,irregularity:0,depth:.65,density:1,blend:1,stretch:0,angle:0,borrow:0,calm:1,calmR:9,grain:.45,style:'concrete'},
   'Custom':null,
-  'Concrete':{intensity:.6,scale:9,irregularity:.55,depth:.5,density:.75,blend:1,stretch:0,angle:0,borrow:.4,calm:0.5,calmR:0,grain:0,style:'pitted'},
+  'Concrete':{intensity:.27,scale:10,irregularity:0,depth:.65,density:1,blend:1,stretch:0,angle:0,borrow:0,calm:0.3,calmR:0,grain:.45,style:'concrete'},
   'Rough plaster':{intensity:.5,scale:14,irregularity:.7,depth:.45,density:.5,blend:1,stretch:0,angle:0,borrow:.3,calm:0.4,calmR:0,grain:0,style:'fbm'},
   'Damaged drywall':{intensity:.65,scale:18,irregularity:.85,depth:.6,density:.45,blend:1,stretch:0,angle:0,borrow:.35,calm:0.5,calmR:0,grain:0,style:'pitted'},
   'Brick':{intensity:.6,scale:7,irregularity:.5,depth:.6,density:.8,blend:1,stretch:0,angle:0,borrow:.4,calm:0.2,calmR:0,grain:0,style:'fbm'},
@@ -292,7 +364,7 @@ Object.keys(PRESETS).forEach(n=>{const o=document.createElement('option');o.text
 $('preset').addEventListener('change',()=>{
   const p=PRESETS[$('preset').value];if(!p)return;
   for(const k in sl)sl[k].set(p[k]);
-  $('style').value=p.style;P.style=p.style;P.softpit=$('preset').value==='ChatGPT concrete fix';schedule();
+  $('style').value=p.style;P.style=p.style;P.softpit=false;schedule();
 });
 $('style').addEventListener('change',()=>{P.style=$('style').value;$('preset').value='Custom';schedule()});
 $('seed').addEventListener('input',()=>{P.seed=parseInt($('seed').value)||0;schedule()});
