@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased: photo detail, auto-select, live selection
+- Added "Real concrete photo detail" (high-passed CC0 ambientCG Concrete034, embedded in the app) with a fineness slider; ChatGPT concrete fix and Concrete presets use it.
+- Removed the "Borrow real detail" slider and code.
+- Added Auto-select (click a surface; Alt-click removes; tolerance and connected-area options).
+- The selection now stays after Apply; changing a slider and pressing Apply again redoes it from the original, Clear selection locks it in.
+
 ## 2026-12-02
 - First version: selective procedural roughening, material presets, zoom and pan, undo/redo, before/after, full-resolution export.
 - SEO landing page, guide page, FAQ and WebApplication structured data, sitemap, robots.

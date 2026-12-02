@@ -183,13 +183,16 @@ function roughen(src,mask,P,cs,bb){
   const grms=Math.sqrt(sg/cnt)||1,hm=sh/cnt,hs=Math.sqrt(Math.max(1e-9,sh2/cnt-hm*hm))||1;
   const lx=-0.6,ly=-0.8;
   const factor=P.intensity*(0.05+0.24*P.depth);
-  let hp=null,ox=0,oy=0;
-  if(P.borrow>0){
-    const rr=Math.max(1,Math.round(1.6*lambda*cs*0.5));
-    hp=getHP(src,rr);
-    const rnd=mulberry32((P.seed|0)*31+5);
-    ox=(rnd()*w)|0;oy=(rnd()*h)|0;
+  let DT=null,tsc=1,tox=0,toy=0,tox2=0,toy2=0;
+  if(P.photo>0&&P.detail){
+    DT=P.detail;const rr=mulberry32((P.seed|0)*17+3);tox=rr()*1024;toy=rr()*1024;tox2=rr()*1024;toy2=rr()*1024;
+    tsc=Math.max(w,h)/cs/1000*Math.max(0.3,P.scale/10)/ (P.photoScale||1);
   }
+  const dsmp=(u,v)=>{const nx=DT.nx,ny=DT.ny,nx2=nx*2,ny2=ny*2;
+    let fu=Math.floor(u),fv=Math.floor(v);const tu=u-fu,tv=v-fv;
+    const ix=i=>{i=((i%nx2)+nx2)%nx2;return i>=nx?nx2-1-i:i},iy=i=>{i=((i%ny2)+ny2)%ny2;return i>=ny?ny2-1-i:i};
+    const x0=ix(fu),x1=ix(fu+1),y0=iy(fv),y1=iy(fv+1),d=DT.d;
+    return (d[y0*nx+x0]*(1-tu)+d[y0*nx+x1]*tu)*(1-tv)+(d[y1*nx+x0]*(1-tu)+d[y1*nx+x1]*tu)*tv};
   let gr=null;
   if(P.grain>0){
     const rg=mulberry32((P.seed|0)*57+11),n1=new Float32Array(bw*bh),n2=new Float32Array(bw*bh);
@@ -210,11 +213,11 @@ function roughen(src,mask,P,cs,bb){
       let s=-(gx*lx+gy*ly)/grms,hv=(Hh[hi]-hm)/hs;
       s=s>2.2?2.2:(s<-2.2?-2.2:s);hv=hv>2.2?2.2:(hv<-2.2?-2.2:hv);
       let mult=1+factor*(s*0.9+hv*0.5);
+      if(DT){const px=xx/cs/tsc,py=yy/cs/tsc;let dv=(dsmp(px+tox,py+toy)+dsmp((px*0.62-py*0.45)+tox2,(px*0.45+py*0.62)+toy2))*0.7071;dv=dv>3?3:(dv<-3?-3:dv);mult*=1+P.photo*0.11*dv}
       if(AL){let al=AL[hi]*(P.grain>0?P.grain:1);if(al>0.22)al=0.22;mult*=1+al}
       if(hv<-0.8)mult*=1-(P.softpit?0.06:0.14)*P.depth*P.intensity*Math.min(2,-hv-0.8);
       if(mult<(P.softpit||AL?0.5:0.2))mult=(P.softpit||AL)?0.5:0.2;
       let add=(mult-1)*14;
-      if(hp){add+=hp[((yy+oy)%h)*w+((xx+ox)%w)]*P.borrow*1.1}
       const j=(yy*w+xx)*4;
       for(let c=0;c<3;c++){
         const o=sd[j+c],t=(hc?o-calmSub(hc[yy*w+xx])*P.calm:o)*(gr?mult*(1+gr[y*bw+x]*P.grain*0.5):mult)+add;
