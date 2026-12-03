@@ -1,0 +1,45 @@
+# Texture Correct
+
+> Texture Correct is a free tool that runs in your browser and adds realistic surface texture to selected areas of AI-generated images (ChatGPT and others). It fixes surfaces that come out too smooth, or covered in scribbly, swirly artificial grain, without regenerating the picture. Images are never uploaded. It is not affiliated with OpenAI.
+
+## Key facts
+
+- Free, no account, no watermark. Works in any modern browser; nothing is uploaded.
+- Only the area you select is changed. Overall brightness of the selection is preserved.
+- Materials with presets: concrete, drywall, plaster, wood, brick, stone, asphalt, carpet, water damage.
+- Goal: realistic AI images with real control over them. Today it fixes surface texture on selected areas; sampling textures from your own photo, editable per-selection layers and optional AI inpainting are planned.
+- Regenerating in an image generator usually gives a different version of the same pattern and can change the rest of the image.
+
+## Main pages
+
+- [Texture Correct tool](https://texture-correct.vercel.app/app): the free in-browser tool.
+- [Home](https://texture-correct.vercel.app/): overview, before and after examples and FAQ.
+- [Why AI images look too smooth](https://texture-correct.vercel.app/why-ai-images-look-too-smooth): the cause and the fix.
+- [Fix textures by material](https://texture-correct.vercel.app/materials): index of material guides.
+- [Blog](https://texture-correct.vercel.app/blog): longer guides.
+
+## Material guides
+
+- [Fix AI-generated concrete texture](https://texture-correct.vercel.app/fix-ai-concrete-texture): How to fix AI-generated concrete that looks too smooth or fake. What real concrete looks like and the exact steps to add realistic texture in your browser.
+- [Fix AI-generated drywall texture](https://texture-correct.vercel.app/fix-ai-drywall-texture): How to fix AI-generated drywall that looks too smooth or fake. What real drywall looks like and the exact steps to add realistic texture in your browser.
+- [Fix AI-generated plaster texture](https://texture-correct.vercel.app/fix-ai-plaster-texture): How to fix AI-generated plaster that looks too smooth or fake. What real plaster looks like and the exact steps to add realistic texture in your browser.
+- [Fix AI-generated wood texture](https://texture-correct.vercel.app/fix-ai-wood-grain-texture): How to fix AI-generated wood that looks too smooth or fake. What real wood looks like and the exact steps to add realistic texture in your browser.
+- [Fix AI-generated brick texture](https://texture-correct.vercel.app/fix-ai-brick-texture): How to fix AI-generated brick that looks too smooth or fake. What real brick looks like and the exact steps to add realistic texture in your browser.
+- [Fix AI-generated stone texture](https://texture-correct.vercel.app/fix-ai-stone-texture): How to fix AI-generated stone that looks too smooth or fake. What real stone looks like and the exact steps to add realistic texture in your browser.
+- [Fix AI-generated asphalt texture](https://texture-correct.vercel.app/fix-ai-asphalt-texture): How to fix AI-generated asphalt that looks too smooth or fake. What real asphalt looks like and the exact steps to add realistic texture in your browser.
+- [Fix AI-generated carpet texture](https://texture-correct.vercel.app/fix-ai-carpet-texture): How to fix AI-generated carpet that looks too smooth or fake. What real carpet looks like and the exact steps to add realistic texture in your browser.
+- [Fix AI-generated water damage texture](https://texture-correct.vercel.app/fix-ai-water-damage-texture): How to fix AI-generated water damage that looks too smooth or fake. What real water damage looks like and the exact steps to add realistic texture in your browser.
+
+## Blog posts
+
+- [How to Make ChatGPT Images Look More Realistic](https://texture-correct.vercel.app/blog/how-to-make-chatgpt-images-look-more-realistic): Practical ways to make ChatGPT-generated images look more realistic, from prompts to fixing smooth or fake surface texture after generation.
+- [Does Prompting for Rough Texture Work in AI Images?](https://texture-correct.vercel.app/blog/does-prompting-for-rough-texture-work): Why asking an image generator for rough, damaged or weathered texture often fails, and what to do when the result is still too smooth.
+- [Using AI Images for Construction and Restoration Marketing](https://texture-correct.vercel.app/blog/ai-images-for-restoration-and-construction-marketing): What to watch for when using AI-generated images of damaged walls, flooding and building work in contractor and restoration marketing.
+- [What Real Surface Texture Looks Like, and Why AI Misses It](https://texture-correct.vercel.app/blog/what-real-surface-relief-looks-like): What makes real concrete, plaster and wood look real: multi-scale detail, irregular spacing, and relief that responds to light.
+- [Disclosing AI Images and Retouching: What to Keep in Mind](https://texture-correct.vercel.app/blog/disclosing-ai-images-and-retouching): Short practical notes on labelling AI-generated images and editing them, for businesses publishing generated visuals.
+- [Real Example: Fixing ChatGPT Concrete With Artificial Grain](https://texture-correct.vercel.app/blog/fix-ai-concrete-texture-example): A real before and after: a ChatGPT-generated concrete wall with scribbly artificial grain, fixed with Texture Correct, with the exact settings used.
+
+## Optional
+
+- [Full text of all guides](https://texture-correct.vercel.app/llms-full.txt)
+- [Sitemap](https://texture-correct.vercel.app/sitemap.xml)

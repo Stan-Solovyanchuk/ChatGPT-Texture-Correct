@@ -1,0 +1,695 @@
+# Texture Correct: full text of guides
+
+Source: https://texture-correct.vercel.app . Updated 2026-12-02. Texture Correct is a free, browser-only tool that adds realistic texture to selected areas of AI-generated images.
+
+---
+
+# Fix AI-generated concrete texture
+URL: https://texture-correct.vercel.app/fix-ai-concrete-texture
+
+Short answer: AI-generated concrete looks fake because generators average out the fine, irregular detail real concrete has. Select only the concrete in Texture Correct, apply the Concrete preset, and the rest of the image stays untouched.
+
+AI concrete usually comes out as polished slab, repeating hair-like grain, or a smeared gradient. Real concrete has pinholes (bug holes), small aggregate pits, hairline cracks, trowel marks and uneven staining.
+
+Regenerating the whole image to fix it usually changes the rest of the picture. Texture Correct changes only the surface you select.
+
+Open Texture Correct
+
+## How to fix it
+
+- Select only the concrete, not the floor, trim or objects in front of it.
+- Choose the Concrete preset. It also removes the scribbly or swirly grain ChatGPT draws on walls.
+- If the surface has a scribbly or swirly pattern, raise Calm existing pattern toward 100% so the generator's fake grain is flattened before new texture is added.
+- Start at medium intensity. Concrete should look rough but not like sandpaper; lower depth if the lighting starts to look wrong.
+
+The example on this page is this case: a concrete wall with artificial scribbly grain, fixed with the Concrete preset (concrete style with real concrete photo detail 1.5, fineness 1.5, relief 2, scale 10, intensity 0.25, depth 0.65, density 1, fine grain 0.4, calm at 100% with calm size 9). Use that preset first when the generator's pattern, not smoothness, is the problem.
+
+## Example
+
+Before: ChatGPT output
+After: Texture Correct
+
+A real result: a ChatGPT concrete wall with artificial scribbly grain, corrected with the Concrete preset. The metal box and everything outside the wall were left unselected. Settings differ by material.
+
+## Frequently asked questions
+
+## Why does AI-generated concrete look fake?
+AI concrete usually comes out as polished slab, repeating hair-like grain, or a smeared gradient. Real concrete has pinholes (bug holes), small aggregate pits, hairline cracks, trowel marks and uneven staining.
+
+## How do I fix AI-generated concrete without regenerating the image?
+Open Texture Correct, paint over the concrete only and apply the Concrete preset. Choose the Concrete preset. It also removes the scribbly or swirly grain ChatGPT draws on walls. Everything outside your selection stays exactly as generated, so the composition, lighting and objects you liked are kept.
+
+## Does Texture Correct upload my image or change the rest of it?
+No. It runs entirely in your browser, so the image is not uploaded anywhere, and it only changes pixels inside the area you select. Overall brightness of the selection is preserved, so colour does not shift.
+
+## Is Texture Correct free?
+Yes. It is free to use, needs no account and has no watermark.
+
+## Other materials
+
+- Drywall
+- Plaster
+- Wood grain
+- Brick
+- Natural stone
+- Asphalt
+- Carpet
+- Water-damaged surfaces
+
+## Keep reading
+
+- Why AI images look too smooth, and how to fix them
+- How to make ChatGPT images look more realistic
+- Does prompting for rough texture work?
+- All materials · Blog · Open the tool
+
+---
+
+# Fix AI-generated drywall texture
+URL: https://texture-correct.vercel.app/fix-ai-drywall-texture
+
+Short answer: AI-generated drywall looks fake because generators average out the fine, irregular detail real drywall has. Select only the drywall in Texture Correct, apply the Damaged drywall preset, and the rest of the image stays untouched.
+
+AI drywall tends to be perfectly flat and uniform, even when the prompt says damaged. Real drywall shows paper facing, joint compound ridges, screw dimples, torn paper, crumbling gypsum and water softening.
+
+Regenerating the whole image to fix it usually changes the rest of the picture. Texture Correct changes only the surface you select.
+
+Open Texture Correct
+
+## How to fix it
+
+- Select the wall area, leaving the damaged edges, holes and exposed gypsum alone if they already look right.
+- Choose Damaged drywall (pitted style, higher irregularity).
+- Use a larger scale than for concrete so the texture reads as broken paper and compound, not fine grain.
+- Add a second pass on the damage itself with a different seed and higher depth.
+- Keep intensity moderate on undamaged areas; drywall is smoother than people expect outside the damage.
+
+Useful for restoration, water damage and renovation imagery where the wall must look believably damaged.
+
+## Example
+
+Before: ChatGPT output
+After: Texture Correct
+
+A real result: a ChatGPT concrete wall with artificial scribbly grain, corrected with the Concrete preset. The metal box and everything outside the wall were left unselected. Settings differ by material.
+
+## Frequently asked questions
+
+## Why does AI-generated drywall look fake?
+AI drywall tends to be perfectly flat and uniform, even when the prompt says damaged. Real drywall shows paper facing, joint compound ridges, screw dimples, torn paper, crumbling gypsum and water softening.
+
+## How do I fix AI-generated drywall without regenerating the image?
+Open Texture Correct, paint over the drywall only and apply the Damaged drywall preset. Choose Damaged drywall (pitted style, higher irregularity). Everything outside your selection stays exactly as generated, so the composition, lighting and objects you liked are kept.
+
+## Does Texture Correct upload my image or change the rest of it?
+No. It runs entirely in your browser, so the image is not uploaded anywhere, and it only changes pixels inside the area you select. Overall brightness of the selection is preserved, so colour does not shift.
+
+## Is Texture Correct free?
+Yes. It is free to use, needs no account and has no watermark.
+
+## Other materials
+
+- Concrete
+- Plaster
+- Wood grain
+- Brick
+- Natural stone
+- Asphalt
+- Carpet
+- Water-damaged surfaces
+
+## Keep reading
+
+- Why AI images look too smooth, and how to fix them
+- How to make ChatGPT images look more realistic
+- Does prompting for rough texture work?
+- All materials · Blog · Open the tool
+
+---
+
+# Fix AI-generated plaster texture
+URL: https://texture-correct.vercel.app/fix-ai-plaster-texture
+
+Short answer: AI-generated plaster looks fake because generators average out the fine, irregular detail real plaster has. Select only the plaster in Texture Correct, apply the Rough plaster preset, and the rest of the image stays untouched.
+
+AI plaster often looks like smooth paint or a repeating stipple. Real plaster has trowel sweeps, soft undulation, hairline cracks and low, broad relief rather than sharp pits.
+
+Regenerating the whole image to fix it usually changes the rest of the picture. Texture Correct changes only the surface you select.
+
+Open Texture Correct
+
+## How to fix it
+
+- Select the plastered wall.
+- Choose Rough plaster (fbm style).
+- Use a medium-to-large scale and low-to-medium depth; plaster relief is soft and broad.
+- Use a slight stretch and angle to imitate trowel direction if the wall has visible sweeps.
+- Keep density low so the surface is not overly busy.
+
+Works for Venetian-style, lime and stucco-type finishes when you want a hand-troweled look.
+
+## Example
+
+Before: ChatGPT output
+After: Texture Correct
+
+A real result: a ChatGPT concrete wall with artificial scribbly grain, corrected with the Concrete preset. The metal box and everything outside the wall were left unselected. Settings differ by material.
+
+## Frequently asked questions
+
+## Why does AI-generated plaster look fake?
+AI plaster often looks like smooth paint or a repeating stipple. Real plaster has trowel sweeps, soft undulation, hairline cracks and low, broad relief rather than sharp pits.
+
+## How do I fix AI-generated plaster without regenerating the image?
+Open Texture Correct, paint over the plaster only and apply the Rough plaster preset. Choose Rough plaster (fbm style). Everything outside your selection stays exactly as generated, so the composition, lighting and objects you liked are kept.
+
+## Does Texture Correct upload my image or change the rest of it?
+No. It runs entirely in your browser, so the image is not uploaded anywhere, and it only changes pixels inside the area you select. Overall brightness of the selection is preserved, so colour does not shift.
+
+## Is Texture Correct free?
+Yes. It is free to use, needs no account and has no watermark.
+
+## Other materials
+
+- Concrete
+- Drywall
+- Wood grain
+- Brick
+- Natural stone
+- Asphalt
+- Carpet
+- Water-damaged surfaces
+
+## Keep reading
+
+- Why AI images look too smooth, and how to fix them
+- How to make ChatGPT images look more realistic
+- Does prompting for rough texture work?
+- All materials · Blog · Open the tool
+
+---
+
+# Fix AI-generated wood texture
+URL: https://texture-correct.vercel.app/fix-ai-wood-grain-texture
+
+Short answer: AI-generated wood looks fake because generators average out the fine, irregular detail real wood has. Select only the wood in Texture Correct, apply the Wood preset, and the rest of the image stays untouched.
+
+AI wood can look like a printed pattern, with grain that repeats or ignores the board edges. Real wood has fibres that run in one direction, with pores and small ridges along them.
+
+Regenerating the whole image to fix it usually changes the rest of the picture. Texture Correct changes only the surface you select.
+
+Open Texture Correct
+
+## How to fix it
+
+- Select one board or surface at a time so the grain direction can differ.
+- Choose Wood. It uses stretch to elongate the texture along one axis.
+- Set the angle to match the grain direction in the image.
+- Keep scale small to medium; wood fibre is fine detail.
+- For weathered or reclaimed wood, raise depth and irregularity.
+
+Because grain direction matters, treat each plank or panel as its own selection when angles differ.
+
+## Example
+
+Before: ChatGPT output
+After: Texture Correct
+
+A real result: a ChatGPT concrete wall with artificial scribbly grain, corrected with the Concrete preset. The metal box and everything outside the wall were left unselected. Settings differ by material.
+
+## Frequently asked questions
+
+## Why does AI-generated wood look fake?
+AI wood can look like a printed pattern, with grain that repeats or ignores the board edges. Real wood has fibres that run in one direction, with pores and small ridges along them.
+
+## How do I fix AI-generated wood without regenerating the image?
+Open Texture Correct, paint over the wood only and apply the Wood preset. Choose Wood. It uses stretch to elongate the texture along one axis. Everything outside your selection stays exactly as generated, so the composition, lighting and objects you liked are kept.
+
+## Does Texture Correct upload my image or change the rest of it?
+No. It runs entirely in your browser, so the image is not uploaded anywhere, and it only changes pixels inside the area you select. Overall brightness of the selection is preserved, so colour does not shift.
+
+## Is Texture Correct free?
+Yes. It is free to use, needs no account and has no watermark.
+
+## Other materials
+
+- Concrete
+- Drywall
+- Plaster
+- Brick
+- Natural stone
+- Asphalt
+- Carpet
+- Water-damaged surfaces
+
+## Keep reading
+
+- Why AI images look too smooth, and how to fix them
+- How to make ChatGPT images look more realistic
+- Does prompting for rough texture work?
+- All materials · Blog · Open the tool
+
+---
+
+# Fix AI-generated brick texture
+URL: https://texture-correct.vercel.app/fix-ai-brick-texture
+
+Short answer: AI-generated brick looks fake because generators average out the fine, irregular detail real brick has. Select only the brick in Texture Correct, apply the Brick preset, and the rest of the image stays untouched.
+
+AI brick often has uniform faces and mortar lines that are too clean. Real brick has face pitting, edge chips, uneven mortar depth and weathering.
+
+Regenerating the whole image to fix it usually changes the rest of the picture. Texture Correct changes only the surface you select.
+
+Open Texture Correct
+
+## How to fix it
+
+- Select the brick faces; avoid the mortar joints if they already have depth.
+- Choose Brick.
+- Use a medium scale with moderate depth so faces look weathered, not melted.
+- Run a second light pass over the mortar with a smaller scale and a different seed.
+- Keep colour variation from the original; the tool keeps overall brightness and colour.
+
+Good for exterior and heritage imagery where the brickwork needs age.
+
+## Example
+
+Before: ChatGPT output
+After: Texture Correct
+
+A real result: a ChatGPT concrete wall with artificial scribbly grain, corrected with the Concrete preset. The metal box and everything outside the wall were left unselected. Settings differ by material.
+
+## Frequently asked questions
+
+## Why does AI-generated brick look fake?
+AI brick often has uniform faces and mortar lines that are too clean. Real brick has face pitting, edge chips, uneven mortar depth and weathering.
+
+## How do I fix AI-generated brick without regenerating the image?
+Open Texture Correct, paint over the brick only and apply the Brick preset. Choose Brick. Everything outside your selection stays exactly as generated, so the composition, lighting and objects you liked are kept.
+
+## Does Texture Correct upload my image or change the rest of it?
+No. It runs entirely in your browser, so the image is not uploaded anywhere, and it only changes pixels inside the area you select. Overall brightness of the selection is preserved, so colour does not shift.
+
+## Is Texture Correct free?
+Yes. It is free to use, needs no account and has no watermark.
+
+## Other materials
+
+- Concrete
+- Drywall
+- Plaster
+- Wood grain
+- Natural stone
+- Asphalt
+- Carpet
+- Water-damaged surfaces
+
+## Keep reading
+
+- Why AI images look too smooth, and how to fix them
+- How to make ChatGPT images look more realistic
+- Does prompting for rough texture work?
+- All materials · Blog · Open the tool
+
+---
+
+# Fix AI-generated stone texture
+URL: https://texture-correct.vercel.app/fix-ai-stone-texture
+
+Short answer: AI-generated stone looks fake because generators average out the fine, irregular detail real stone has. Select only the stone in Texture Correct, apply the Natural stone preset, and the rest of the image stays untouched.
+
+AI stone tends to look polished or plastic. Real stone has crystalline grain, pits, fractures and uneven cleft faces.
+
+Regenerating the whole image to fix it usually changes the rest of the picture. Texture Correct changes only the surface you select.
+
+Open Texture Correct
+
+## How to fix it
+
+- Select the stone surface.
+- Choose Natural stone.
+- Raise depth for split or cleft faces, lower it for honed surfaces.
+- Use a medium scale; very fine texture reads as sand.
+- Re-run with another seed on large surfaces to avoid a visible repeat.
+
+Applies to walls, paving and countertops that should read as natural rather than manufactured.
+
+## Example
+
+Before: ChatGPT output
+After: Texture Correct
+
+A real result: a ChatGPT concrete wall with artificial scribbly grain, corrected with the Concrete preset. The metal box and everything outside the wall were left unselected. Settings differ by material.
+
+## Frequently asked questions
+
+## Why does AI-generated stone look fake?
+AI stone tends to look polished or plastic. Real stone has crystalline grain, pits, fractures and uneven cleft faces.
+
+## How do I fix AI-generated stone without regenerating the image?
+Open Texture Correct, paint over the stone only and apply the Natural stone preset. Choose Natural stone. Everything outside your selection stays exactly as generated, so the composition, lighting and objects you liked are kept.
+
+## Does Texture Correct upload my image or change the rest of it?
+No. It runs entirely in your browser, so the image is not uploaded anywhere, and it only changes pixels inside the area you select. Overall brightness of the selection is preserved, so colour does not shift.
+
+## Is Texture Correct free?
+Yes. It is free to use, needs no account and has no watermark.
+
+## Other materials
+
+- Concrete
+- Drywall
+- Plaster
+- Wood grain
+- Brick
+- Asphalt
+- Carpet
+- Water-damaged surfaces
+
+## Keep reading
+
+- Why AI images look too smooth, and how to fix them
+- How to make ChatGPT images look more realistic
+- Does prompting for rough texture work?
+- All materials · Blog · Open the tool
+
+---
+
+# Fix AI-generated asphalt texture
+URL: https://texture-correct.vercel.app/fix-ai-asphalt-texture
+
+Short answer: AI-generated asphalt looks fake because generators average out the fine, irregular detail real asphalt has. Select only the asphalt in Texture Correct, apply the Asphalt preset, and the rest of the image stays untouched.
+
+AI asphalt is often a flat dark gradient. Real asphalt has exposed aggregate, tight granular texture, patches, cracks and oil staining.
+
+Regenerating the whole image to fix it usually changes the rest of the picture. Texture Correct changes only the surface you select.
+
+Open Texture Correct
+
+## How to fix it
+
+- Select the paved area.
+- Choose Asphalt.
+- Use a small scale and high density for tight aggregate texture.
+- Keep depth moderate; harsh relief looks like gravel.
+- Layer a second pass on worn lanes or edges.
+
+Useful for roads, driveways and parking lots in generated scenes.
+
+## Example
+
+Before: ChatGPT output
+After: Texture Correct
+
+A real result: a ChatGPT concrete wall with artificial scribbly grain, corrected with the Concrete preset. The metal box and everything outside the wall were left unselected. Settings differ by material.
+
+## Frequently asked questions
+
+## Why does AI-generated asphalt look fake?
+AI asphalt is often a flat dark gradient. Real asphalt has exposed aggregate, tight granular texture, patches, cracks and oil staining.
+
+## How do I fix AI-generated asphalt without regenerating the image?
+Open Texture Correct, paint over the asphalt only and apply the Asphalt preset. Choose Asphalt. Everything outside your selection stays exactly as generated, so the composition, lighting and objects you liked are kept.
+
+## Does Texture Correct upload my image or change the rest of it?
+No. It runs entirely in your browser, so the image is not uploaded anywhere, and it only changes pixels inside the area you select. Overall brightness of the selection is preserved, so colour does not shift.
+
+## Is Texture Correct free?
+Yes. It is free to use, needs no account and has no watermark.
+
+## Other materials
+
+- Concrete
+- Drywall
+- Plaster
+- Wood grain
+- Brick
+- Natural stone
+- Carpet
+- Water-damaged surfaces
+
+## Keep reading
+
+- Why AI images look too smooth, and how to fix them
+- How to make ChatGPT images look more realistic
+- Does prompting for rough texture work?
+- All materials · Blog · Open the tool
+
+---
+
+# Fix AI-generated carpet texture
+URL: https://texture-correct.vercel.app/fix-ai-carpet-texture
+
+Short answer: AI-generated carpet looks fake because generators average out the fine, irregular detail real carpet has. Select only the carpet in Texture Correct, apply the Carpet preset, and the rest of the image stays untouched.
+
+AI carpet often looks like a flat, blurry colour fill or a printed pattern with no fibre in it. Real carpet has dense short fibres or loops, tiny shadows between tufts, uneven pile direction and wear where it gets walked on.
+
+Regenerating the whole image to fix it usually changes the rest of the picture. Texture Correct changes only the surface you select.
+
+Open Texture Correct
+
+## How to fix it
+
+- Select the carpet only, leaving furniture, skirting boards and the floor edge unselected.
+- Choose Carpet. It uses a small scale and full density for fibre-sized detail.
+- Keep depth low to moderate; deep relief looks like grass or fur.
+- Raise irregularity on worn paths and lower it in sheltered corners so the pile does not look uniform.
+- Run a second light pass with a different seed if the carpet fills a large part of the image.
+
+Works for living rooms, offices, hotels and restoration scenes where the carpet needs to read as real fibre, not a flat colour.
+
+## Example
+
+ 
+ 
+ 
+
+ BeforeAfter
+
+A real result: a ChatGPT carpet with a scribbly, swirly pattern, corrected with the Carpet preset. Drag to compare.
+
+## Frequently asked questions
+
+## Why does AI-generated carpet look fake?
+AI carpet often looks like a flat, blurry colour fill or a printed pattern with no fibre in it. Real carpet has dense short fibres or loops, tiny shadows between tufts, uneven pile direction and wear where it gets walked on.
+
+## How do I fix AI-generated carpet without regenerating the image?
+Open Texture Correct, paint over the carpet only and apply the Carpet preset. Choose Carpet. It uses a small scale and full density for fibre-sized detail. Everything outside your selection stays exactly as generated, so the composition, lighting and objects you liked are kept.
+
+## Does Texture Correct upload my image or change the rest of it?
+No. It runs entirely in your browser, so the image is not uploaded anywhere, and it only changes pixels inside the area you select. Overall brightness of the selection is preserved, so colour does not shift.
+
+## Is Texture Correct free?
+Yes. It is free to use, needs no account and has no watermark.
+
+## Other materials
+
+- Concrete
+- Drywall
+- Plaster
+- Wood grain
+- Brick
+- Natural stone
+- Asphalt
+- Water-damaged surfaces
+
+## Keep reading
+
+- Why AI images look too smooth, and how to fix them
+- How to make ChatGPT images look more realistic
+- Does prompting for rough texture work?
+- All materials · Blog · Open the tool
+
+---
+
+# Fix AI-generated water damage texture
+URL: https://texture-correct.vercel.app/fix-ai-water-damage-texture
+
+Short answer: AI-generated water damage looks fake because generators average out the fine, irregular detail real water damage has. Select only the water damage in Texture Correct, apply the Water-damaged surface preset, and the rest of the image stays untouched.
+
+AI water damage is often a clean brown stain on a smooth wall. Real damage includes swelling, bubbling paint, peeling, efflorescence, softened material and uneven texture around the stain.
+
+Regenerating the whole image to fix it usually changes the rest of the picture. Texture Correct changes only the surface you select.
+
+Open Texture Correct
+
+## How to fix it
+
+- Select the damaged region and a margin around it.
+- Choose Water-damaged surface.
+- Use higher irregularity and depth than for dry surfaces.
+- Apply a second pass with a different seed on the worst area for layered damage.
+- Leave the original stain colour; the tool changes surface relief, not hue.
+
+Common for restoration, insurance and property-damage visuals where the texture has to look credible.
+
+## Example
+
+Before: ChatGPT output
+After: Texture Correct
+
+A real result: a ChatGPT concrete wall with artificial scribbly grain, corrected with the Concrete preset. The metal box and everything outside the wall were left unselected. Settings differ by material.
+
+## Frequently asked questions
+
+## Why does AI-generated water damage look fake?
+AI water damage is often a clean brown stain on a smooth wall. Real damage includes swelling, bubbling paint, peeling, efflorescence, softened material and uneven texture around the stain.
+
+## How do I fix AI-generated water damage without regenerating the image?
+Open Texture Correct, paint over the water damage only and apply the Water-damaged surface preset. Choose Water-damaged surface. Everything outside your selection stays exactly as generated, so the composition, lighting and objects you liked are kept.
+
+## Does Texture Correct upload my image or change the rest of it?
+No. It runs entirely in your browser, so the image is not uploaded anywhere, and it only changes pixels inside the area you select. Overall brightness of the selection is preserved, so colour does not shift.
+
+## Is Texture Correct free?
+Yes. It is free to use, needs no account and has no watermark.
+
+## Other materials
+
+- Concrete
+- Drywall
+- Plaster
+- Wood grain
+- Brick
+- Natural stone
+- Asphalt
+- Carpet
+
+## Keep reading
+
+- Why AI images look too smooth, and how to fix them
+- How to make ChatGPT images look more realistic
+- Does prompting for rough texture work?
+- All materials · Blog · Open the tool
+
+---
+
+# How to Make ChatGPT Images Look More Realistic
+URL: https://texture-correct.vercel.app/blog/how-to-make-chatgpt-images-look-more-realistic
+
+ChatGPT images often look right at a glance and wrong up close. The usual giveaways are skin and surfaces that are too clean, repeating patterns, and detail that looks painted on. Some of this you can influence while generating, and some is better fixed afterwards.
+
+## Fix it in the prompt first
+
+Describe the surface specifically: "board-formed concrete with bug holes and hairline cracks" gives better results than "concrete wall". Ask for natural, uneven lighting and mention a real camera context such as an ordinary phone photo. These help but do not remove the problem, and repeated regeneration changes the composition each time.
+
+## Fix the surface afterwards
+
+When the composition is right and only a surface is wrong, correct that surface instead of regenerating. Select the area in Texture Correct, pick the material, and apply. Everything outside the selection stays the same.
+
+## When the texture is the problem, not the lack of it
+
+Sometimes ChatGPT does not make a surface too smooth. It fills it with scribbly, hair-like or swirly grain. Adding more texture on top makes that worse. The Calm existing pattern setting reduces the fake grain first, then adds new relief. See the concrete example and material guides.
+
+## Check at 100%
+
+Zoom to full size before exporting. Realism problems that disappear in a small preview show up in the final image.
+
+---
+
+# Does Prompting for Rough Texture Work in AI Images?
+URL: https://texture-correct.vercel.app/blog/does-prompting-for-rough-texture-work
+
+The common advice is to add words like "rough", "weathered" or "damaged" to the prompt. It helps a little. It rarely solves the problem for large flat surfaces such as walls, floors and countertops.
+
+## What goes wrong
+
+Generators tend to average fine detail. A request for rough concrete can return a surface that is evenly bumpy, glossy, or covered in a tiny repeating pattern. The model is good at the idea of roughness and weak at the irregular, multi-scale variation real surfaces have.
+
+## What to try
+
+- Name specific features: pinholes, trowel marks, peeling paint, exposed aggregate.
+- Ask for one surface condition at a time rather than a long list.
+- Generate a few variants and pick the best composition, then fix texture afterwards.
+
+## When prompting stops helping
+
+Keep the version with the right composition and correct the texture locally with Texture Correct. See the guides for concrete, drywall and plaster.
+
+---
+
+# Using AI Images for Construction and Restoration Marketing
+URL: https://texture-correct.vercel.app/blog/ai-images-for-restoration-and-construction-marketing
+
+Contractors and restoration companies use AI images when real job photos are not available or cannot be shared. The images need to look credible, because damaged materials are what the audience knows best.
+
+## Where AI images fail in this niche
+
+- Drywall that is perfectly flat around a hole.
+- Water damage that is a clean stain with no swelling or peeling.
+- Concrete with a repeating grain pattern.
+
+Anyone who works with these materials will notice, and it weakens trust in the page.
+
+## Fix it before publishing
+
+Select the affected surface and add realistic relief with water damage, drywall or concrete settings. Compare at full size against a real photo of the same material.
+
+## Be honest about what the image is
+
+An AI image is an illustration. Do not present it as a photo of a specific job or customer. Follow the disclosure rules of the platforms where you publish. See disclosing AI images and retouching.
+
+---
+
+# What Real Surface Texture Looks Like, and Why AI Misses It
+URL: https://texture-correct.vercel.app/blog/what-real-surface-relief-looks-like
+
+Real surfaces have detail at several sizes at once: large undulation, medium patches, and fine pits or fibres. The sizes are not evenly spaced, and the pattern does not repeat.
+
+## Three properties worth checking
+
+- Multi-scale detail. Large, medium and fine features all present.
+- Irregularity. Clusters and gaps instead of even spacing.
+- Lighting response. Relief catches light on one side and shades on the other, consistently with the scene.
+
+## How AI images miss it
+
+Common failures are a single scale of detail, repeating swirls or hair-like strands, and texture that is painted flat instead of shaped by light.
+
+## How Texture Correct approaches it
+
+It builds noise at several scales, turns it into a height map, shades it from the gradient like real relief, and keeps the original average brightness and colour. Details are on the guide page. Try it on your own image in the tool.
+
+---
+
+# Disclosing AI Images and Retouching: What to Keep in Mind
+URL: https://texture-correct.vercel.app/blog/disclosing-ai-images-and-retouching
+
+This is general information, not legal advice. Rules differ by platform, country and industry.
+
+## Label generated images accurately
+
+If an image is AI-generated, do not describe it as a photo of a real job, product or person. Many platforms ask for AI labels on realistic generated content.
+
+## Editing texture is still editing
+
+Improving surface texture on an AI image does not make it a photograph. Keep the same disclosure you would have used before the edit.
+
+## Advertising and claims
+
+Do not use generated images to imply results, conditions or work that did not happen. Check the rules of the ad platform and your industry.
+
+For practical fixes see how to make ChatGPT images look more realistic.
+
+---
+
+# Real Example: Fixing ChatGPT Concrete With Artificial Grain
+URL: https://texture-correct.vercel.app/blog/fix-ai-concrete-texture-example
+
+This is the problem Texture Correct was built for. ChatGPT generated a dark concrete wall. At a distance it passes. Up close, the surface is covered in scribbly, hair-like strands that no real concrete has.
+
+Before: ChatGPT output
+After: Texture Correct
+
+## Settings used
+
+- Selection: the concrete wall only. The electrical box, railing, steps and puddle were not selected.
+- Preset: Concrete (concrete style with real concrete photo detail 1.5, fineness 1.5, relief 2, scale 10, intensity 0.25, depth 0.65, density 1, fine grain 0.4, calm size 9).
+- Calm existing pattern: 100%.
+
+## Why calm first
+
+Adding rough texture on top of the scribble pattern would keep the scribbles. The tool subtracts the small-scale pattern first, then adds procedural concrete: fine sand grit, scattered bug holes of different sizes, pale aggregate flecks and soft mottling. It is one pass with one preset. The output above is the unretouched result of one pass.
+
+Try your own image in the tool, or read the concrete guide.
+

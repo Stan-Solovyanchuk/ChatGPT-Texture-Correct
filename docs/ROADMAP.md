@@ -1,5 +1,7 @@
 # Roadmap
 
+**Goal:** a tool that makes AI-generated images completely realistic and gives the user real control over them. Today: surface texture on selected areas. Everything below serves that goal.
+
 ## Tool quality
 - [ ] Test on real AI images (flooded rooms, drywall, concrete, wood) and tune presets from the results
 - [ ] Optional AI inpainting pass on top of the procedural texture (hybrid approach)

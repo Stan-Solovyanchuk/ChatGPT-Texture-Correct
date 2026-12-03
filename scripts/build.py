@@ -4,6 +4,8 @@ import json,os,datetime
 ROOT=os.path.join(os.path.dirname(__file__),'..','public')
 SITE='https://texture-correct.vercel.app'
 TODAY='2026-12-02'
+ARTM='<meta property="article:published_time" content="2026-12-02">\n<meta property="article:modified_time" content="2026-12-02">\n<meta property="article:author" content="Texture Correct">'
+ORG={"@type":"Organization","name":"Texture Correct","url":SITE+"/","logo":{"@type":"ImageObject","url":SITE+"/og.png"}}
 NAV='<nav><a class="mark" href="/">Texture Correct</a><a href="/app">Open the tool</a><a href="/materials">Materials</a><a href="/blog">Blog</a></nav>'
 FOOT='<footer>Texture Correct runs entirely in your browser. Your images are not uploaded anywhere. Not affiliated with OpenAI. <a href="/">Home</a> · <a href="/app">Tool</a> · <a href="/materials">Materials</a> · <a href="/blog">Blog</a> · <a href="/why-ai-images-look-too-smooth">Guide</a></footer>'
 BA='''<div class="ba"><figure><picture><source type="image/webp" srcset="/img/concrete-before-640.webp 640w, /img/concrete-before.webp 994w" sizes="(max-width:700px) 100vw, 700px"><img src="/img/concrete-before.jpg" width="994" height="724" alt="AI-generated dark concrete wall covered in scribbly, hair-like artificial grain" loading="lazy"></picture><figcaption>Before: ChatGPT output</figcaption></figure><figure><picture><source type="image/webp" srcset="/img/concrete-after-640.webp 640w, /img/concrete-after.webp 994w" sizes="(max-width:700px) 100vw, 700px"><img src="/img/concrete-after.jpg" width="994" height="724" alt="The same concrete wall after Texture Correct, with the scribble pattern replaced by an irregular, pitted concrete surface" loading="lazy"></picture><figcaption>After: Texture Correct</figcaption></figure></div>'''
@@ -14,7 +16,7 @@ def seo_title(t):
     if len(t)<=60:return t
     return t[:57].rsplit(' ',1)[0]+'...'
 
-def page(path,title,desc,h1,body,jsonld,og='/og.jpg'):
+def page(path,title,desc,h1,body,jsonld,og='/og.jpg',kind='article'):
     url=SITE+('/'+path if path else '/')
     ld=''.join('<script type="application/ld+json">%s</script>'%json.dumps(j) for j in jsonld)
     html=f'''<!DOCTYPE html>
@@ -27,7 +29,10 @@ def page(path,title,desc,h1,body,jsonld,og='/og.jpg'):
 <link rel="canonical" href="{url}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#1c1c1e">
-<meta property="og:type" content="article">
+<meta name="author" content="Texture Correct">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="Texture Correct summary for language models">
+<meta property="og:type" content="{kind}">
+{ARTM if kind=="article" else ""}
 <meta property="og:site_name" content="Texture Correct">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
@@ -55,6 +60,7 @@ def page(path,title,desc,h1,body,jsonld,og='/og.jpg'):
 <main>
 {NAV}
 <h1>{h1}</h1>
+<p class="meta">Updated <time datetime="{TODAY}">December 2, 2026</time> · Free, runs in your browser, no upload</p>
 {body}
 {FOOT}
 </main>
@@ -68,8 +74,15 @@ def page(path,title,desc,h1,body,jsonld,og='/og.jpg'):
 
 def crumbs(items):
     return {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":i+1,"name":n,"item":SITE+u} for i,(n,u) in enumerate(items)]}
-def article(headline,path,desc):
-    return {"@context":"https://schema.org","@type":"Article","headline":headline,"description":desc,"datePublished":TODAY,"dateModified":TODAY,"mainEntityOfPage":SITE+'/'+path,"author":{"@type":"Organization","name":"Texture Correct"},"image":SITE+"/og.jpg"}
+def article(headline,path,desc,typ="Article"):
+    return {"@context":"https://schema.org","@type":typ,"headline":headline,"description":desc,"datePublished":TODAY,"dateModified":TODAY,"mainEntityOfPage":{"@type":"WebPage","@id":SITE+'/'+path},"author":ORG,"publisher":ORG,"image":{"@type":"ImageObject","url":SITE+"/og.jpg","width":1200,"height":630},"inLanguage":"en","isAccessibleForFree":True}
+def faq(qas):
+    return {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in qas]}
+def faq_html(qas):
+    return '<h2>Frequently asked questions</h2>'+''.join('<h3>%s</h3><p>%s</p>'%(q,a) for q,a in qas)
+def howto(name,desc,steps,path):
+    return {"@context":"https://schema.org","@type":"HowTo","name":name,"description":desc,"totalTime":"PT5M","tool":[{"@type":"HowToTool","name":"Texture Correct (free, in your browser)"}],"step":[{"@type":"HowToStep","position":i+1,"name":st.split('. ')[0].rstrip('.')[:90],"text":st,"url":SITE+'/'+path+'#how-to-fix-it'} for i,st in enumerate(steps)]}
+
 CTA='<a class="cta" href="/app">Open Texture Correct</a>'
 CARPET_DEMO='''<div class="demo" style="aspect-ratio:640/512" role="img" aria-label="Carpet before and after">
   <picture><img loading="lazy" decoding="async" src="/img/carpet-before.webp" width="640" height="512" alt="AI-generated beige carpet with a scribbly, swirly artificial pattern"></picture>
@@ -117,6 +130,7 @@ M=[
  ['Select the damaged region and a margin around it.','Choose Water-damaged surface.','Use higher irregularity and depth than for dry surfaces.','Apply a second pass with a different seed on the worst area for layered damage.','Leave the original stain colour; the tool changes surface relief, not hue.'],
  'Common for restoration, insurance and property-damage visuals where the texture has to look credible.'),
 ]
+PAGES=[]
 for slug,name,short,preset,problem,steps,note in M:
     path='fix-ai-%s-texture'%slug
     title='Fix AI %s Texture | Texture Correct'%short
@@ -127,19 +141,31 @@ for slug,name,short,preset,problem,steps,note in M:
         EXH=BA;EXC='A real result: a ChatGPT concrete wall with artificial scribbly grain, corrected with the Concrete preset. The metal box and everything outside the wall were left unselected. Settings differ by material.'
     steps_html=''.join('<li>%s</li>'%s for s in steps)
     others=''.join('<li><a href="/fix-ai-%s-texture">%s</a></li>'%(s2,n2) for s2,n2,_,_,_,_,_ in M if s2!=slug)
-    body=f'''<p>{problem}</p>
+    low=short.lower()
+    qas=[
+      ('Why does AI-generated %s look fake?'%low, problem),
+      ('How do I fix AI-generated %s without regenerating the image?'%low, 'Open Texture Correct, paint over the %s only and apply the %s preset. %s Everything outside your selection stays exactly as generated, so the composition, lighting and objects you liked are kept.'%(low,preset,steps[1])),
+      ('Does Texture Correct upload my image or change the rest of it?','No. It runs entirely in your browser, so the image is not uploaded anywhere, and it only changes pixels inside the area you select. Overall brightness of the selection is preserved, so colour does not shift.'),
+      ('Is Texture Correct free?','Yes. It is free to use, needs no account and has no watermark.'),
+    ]
+    body=f'''<p class="tldr"><strong>Short answer:</strong> AI-generated {low} looks fake because generators average out the fine, irregular detail real {low} has. Select only the {low} in Texture Correct, apply the {preset} preset, and the rest of the image stays untouched.</p>
+<p>{problem}</p>
 <p>Regenerating the whole image to fix it usually changes the rest of the picture. Texture Correct changes only the surface you select.</p>
 {CTA}
-<h2>How to fix it</h2>
+<h2 id="how-to-fix-it">How to fix it</h2>
 <ol>{steps_html}</ol>
 <p>{note}</p>
 <h2>Example</h2>
 {EXH}
 <p class="cap">{EXC}</p>
+{faq_html(qas)}
 <h2>Other materials</h2>
 <ul>{others}</ul>
-<p>Background: <a href="/why-ai-images-look-too-smooth">why AI images look too smooth</a>, and the <a href="/blog">blog</a> for longer guides.</p>'''
-    page(path,title,desc,'Fix AI-generated %s texture'%short.lower(),body,[article('Fix AI-generated %s texture'%short.lower(),path,desc),crumbs([('Home','/'),('Materials','/materials'),(name,'/'+path)])])
+<h2>Keep reading</h2>
+<ul><li><a href="/why-ai-images-look-too-smooth">Why AI images look too smooth, and how to fix them</a></li><li><a href="/blog/how-to-make-chatgpt-images-look-more-realistic">How to make ChatGPT images look more realistic</a></li><li><a href="/blog/does-prompting-for-rough-texture-work">Does prompting for rough texture work?</a></li><li><a href="/materials">All materials</a> · <a href="/blog">Blog</a> · <a href="/app">Open the tool</a></li></ul>'''
+    h1='Fix AI-generated %s texture'%low
+    page(path,title,desc,h1,body,[article(h1,path,desc,"TechArticle"),howto(h1,desc,steps,path),faq(qas),crumbs([('Home','/'),('Materials','/materials'),(name,'/'+path)])])
+    PAGES.append((path,h1,desc,body))
 
 # materials hub
 items=''.join('<li><a href="/fix-ai-%s-texture">%s</a></li>'%(s,n) for s,n,_,_,_,_,_ in M)
@@ -147,7 +173,7 @@ page('materials','AI Image Texture Fixes by Material | Texture Correct',
  'Guides for fixing smooth, fake-looking AI-generated surfaces by material: concrete, drywall, plaster, wood, brick, stone, asphalt, carpet and water damage.',
  'Fix AI image textures by material',
  f'<p>Each material fails in a different way in AI images, so each needs different settings. Pick the surface you are fixing.</p><ul>{items}</ul>{CTA}',
- [crumbs([('Home','/'),('Materials','/materials')])])
+ [crumbs([('Home','/'),('Materials','/materials')]),{"@context":"https://schema.org","@type":"CollectionPage","name":"AI image texture fixes by material","url":SITE+"/materials","isPartOf":{"@type":"WebSite","name":"Texture Correct","url":SITE+"/"},"mainEntity":{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":i+1,"name":m[1],"url":SITE+"/fix-ai-%s-texture"%m[0]} for i,m in enumerate(M)]}}],kind='website')
 
 # ---------- blog ----------
 P=[
@@ -210,14 +236,41 @@ page_urls=[]
 li=''
 for slug,title,desc,body in P:
     path='blog/'+slug
-    page(path,seo_title(title),desc,title,body+'<p><a href="/blog">All posts</a></p>',[article(title,path,desc),crumbs([('Home','/'),('Blog','/blog'),(title,'/'+path)])])
+    rel=''.join('<li><a href="/blog/%s">%s</a></li>'%(a,b) for a,b,_,_ in P if a!=slug)[:4000]
+    tail='<h2>Related reading</h2><ul>%s<li><a href="/why-ai-images-look-too-smooth">Why AI images look too smooth</a></li><li><a href="/materials">Fix textures by material</a></li><li><a href="/app">Open the tool</a></li></ul><p><a href="/blog">All posts</a></p>'%rel
+    page(path,seo_title(title),desc,title,'<p class="tldr"><strong>Summary:</strong> '+desc+'</p>'+body+tail,[article(title,path,desc,"BlogPosting"),crumbs([('Home','/'),('Blog','/blog'),(title,'/'+path)])])
+    PAGES.append((path,title,desc,body))
     li+='<li><a href="/blog/%s">%s</a><br><span class="cap">%s</span></li>'%(slug,title,desc)
 page('blog','Texture Correct Blog: Fixing AI Image Textures',
  'Guides on fixing smooth or fake-looking AI-generated images, realistic surface texture, and using AI visuals responsibly.',
- 'Blog',f'<p>Guides on making AI-generated images look real.</p><ul>{li}</ul>{CTA}',[crumbs([('Home','/'),('Blog','/blog')])])
+ 'Blog',f'<p>Guides on making AI-generated images look real.</p><ul>{li}</ul>{CTA}',[crumbs([('Home','/'),('Blog','/blog')]),{"@context":"https://schema.org","@type":"CollectionPage","name":"Texture Correct Blog","url":SITE+"/blog","mainEntity":{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":i+1,"name":p[1],"url":SITE+"/blog/"+p[0]} for i,p in enumerate(P)]}}],kind='website')
 
 # sitemap
 urls=['','app','why-ai-images-look-too-smooth','materials','blog']+['fix-ai-%s-texture'%m[0] for m in M]+['blog/'+p[0] for p in P]
 sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('  <url><loc>%s/%s</loc><lastmod>%s</lastmod></url>\n'%(SITE,u,TODAY) for u in urls)+'</urlset>\n'
 open(os.path.join(ROOT,'sitemap.xml'),'w').write(sm.replace(SITE+'/</loc>',SITE+'/</loc>'))
 print(len(urls),'urls')
+
+# ---------- robots.txt, llms.txt, llms-full.txt ----------
+import re,html as _h
+BOTS=['GPTBot','OAI-SearchBot','ChatGPT-User','ClaudeBot','Claude-User','Claude-SearchBot','PerplexityBot','Perplexity-User','Google-Extended','Applebot-Extended','Bingbot','CCBot','Bytespider','Amazonbot','meta-externalagent','DuckAssistBot','cohere-ai','MistralAI-User']
+rb='# Texture Correct: all crawlers, including AI search and assistant crawlers, are welcome.\n'
+rb+=''.join('User-agent: %s\nAllow: /\n\n'%b for b in BOTS)
+rb+='User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n'%SITE
+open(os.path.join(ROOT,'robots.txt'),'w').write(rb)
+def txt(h):
+    h=re.sub(r'<(script|style)[^>]*>.*?</\1>','',h,flags=re.S)
+    h=re.sub(r'</(p|li|h1|h2|h3|ul|ol|div|figure)>','\n',h);h=re.sub(r'<h[23][^>]*>','\n## ',h);h=re.sub(r'<li[^>]*>','- ',h)
+    h=re.sub(r'<[^>]+>','',h);h=_h.unescape(h)
+    return re.sub(r'\n{3,}','\n\n',re.sub(r'[ \t]+',' ',h)).strip()
+L='# Texture Correct\n\n> Texture Correct is a free tool that runs in your browser and adds realistic surface texture to selected areas of AI-generated images (ChatGPT and others). It fixes surfaces that come out too smooth, or covered in scribbly, swirly artificial grain, without regenerating the picture. Images are never uploaded. It is not affiliated with OpenAI.\n\n'
+L+='## Key facts\n\n- Free, no account, no watermark. Works in any modern browser; nothing is uploaded.\n- Only the area you select is changed. Overall brightness of the selection is preserved.\n- Materials with presets: concrete, drywall, plaster, wood, brick, stone, asphalt, carpet, water damage.\n- Goal: realistic AI images with real control over them. Today it fixes surface texture on selected areas; sampling textures from your own photo, editable per-selection layers and optional AI inpainting are planned.\n- Regenerating in an image generator usually gives a different version of the same pattern and can change the rest of the image.\n\n'
+L+='## Main pages\n\n- [Texture Correct tool](%s/app): the free in-browser tool.\n- [Home](%s/): overview, before and after examples and FAQ.\n- [Why AI images look too smooth](%s/why-ai-images-look-too-smooth): the cause and the fix.\n- [Fix textures by material](%s/materials): index of material guides.\n- [Blog](%s/blog): longer guides.\n\n'%((SITE,)*5)
+L+='## Material guides\n\n'+''.join('- [%s](%s/%s): %s\n'%(h1,SITE,pa,d) for pa,h1,d,_ in PAGES if pa.startswith('fix-ai-'))
+L+='\n## Blog posts\n\n'+''.join('- [%s](%s/%s): %s\n'%(h1,SITE,pa,d) for pa,h1,d,_ in PAGES if pa.startswith('blog/'))
+L+='\n## Optional\n\n- [Full text of all guides](%s/llms-full.txt)\n- [Sitemap](%s/sitemap.xml)\n'%(SITE,SITE)
+open(os.path.join(ROOT,'llms.txt'),'w').write(L)
+F='# Texture Correct: full text of guides\n\nSource: %s . Updated %s. Texture Correct is a free, browser-only tool that adds realistic texture to selected areas of AI-generated images.\n\n'%(SITE,TODAY)
+for pa,h1,d,b in PAGES:
+    F+='---\n\n# %s\nURL: %s/%s\n\n%s\n\n'%(h1,SITE,pa,txt(b))
+open(os.path.join(ROOT,'llms-full.txt'),'w').write(F)
